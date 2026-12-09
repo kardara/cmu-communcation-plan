@@ -635,7 +635,7 @@ function EventDetail({ event, ctx, onBack, reloadEvents }) {
         <Stat label="Feedback" value={fb.length ? `${avg(fb.map((f) => f.rating)).toFixed(1)} ★` : '—'} sub={`${fb.length} responses`} tone="stat-red" />
       </div>
 
-      <div className="tabs max-w-full justify-self-start overflow-x-auto" role="tablist">
+      <div className="tabs justify-self-start" role="tablist">
         {TABS.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>
             {label}

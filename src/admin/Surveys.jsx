@@ -666,7 +666,7 @@ const lines = (t) =>
     .split('\n')
     .map((x) => x.trim())
     .filter(Boolean)
-const small = 'cursor-pointer rounded-md border border-neutral-300 bg-white px-2 py-1'
+const small = 'min-w-0 cursor-pointer rounded-md border border-neutral-300 bg-white px-2 py-1'
 
 function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) {
   const set = (patch) => onChange({ ...q, ...patch })
@@ -767,7 +767,7 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) 
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {(q.type === 'grid' || q.type === 'rating') && (
-          <label className="flex items-center gap-2">
+          <label className="flex min-w-0 max-w-full items-center gap-2">
             Scale
             <select value={q.scale || 'satisfaction'} onChange={(e) => set({ scale: e.target.value })} className={small}>
               {SCALE_NAMES.map(([v, l]) => (
@@ -779,7 +779,7 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) 
           </label>
         )}
         {q.type === 'multi' && (
-          <label className="flex items-center gap-2">
+          <label className="flex min-w-0 max-w-full items-center gap-2">
             Max choices
             <input
               type="number"
@@ -790,7 +790,7 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) 
             />
           </label>
         )}
-        <label className="flex items-center gap-2" title="Which ministry follows up on answers to this question">
+        <label className="flex min-w-0 max-w-full items-center gap-2" title="Which ministry follows up on answers to this question">
           Ministry
           <select value={q.ministry_id || ''} onChange={(e) => set({ ministry_id: e.target.value || undefined })} className={small}>
             <option value="">—</option>
@@ -801,7 +801,7 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) 
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex min-w-0 max-w-full items-center gap-2">
           <input
             type="checkbox"
             checked={!!q.required}
@@ -811,7 +811,10 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) 
           Required
         </label>
         {q.type === 'choice' && (
-          <label className="flex items-center gap-2" title="Lets you filter results by this answer (groups of 5 or more only)">
+          <label
+            className="flex min-w-0 max-w-full items-center gap-2"
+            title="Lets you filter results by this answer (groups of 5 or more only)"
+          >
             <input
               type="checkbox"
               checked={!!q.segment}
@@ -1295,7 +1298,7 @@ function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
         </div>
       </section>
 
-      <div className="tabs max-w-full justify-self-start overflow-x-auto" role="tablist">
+      <div className="tabs justify-self-start" role="tablist">
         {tabs.map(([id, label]) => (
           <button
             key={id}

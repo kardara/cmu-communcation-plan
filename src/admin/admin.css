@@ -59,7 +59,27 @@
 }
 
 .page {
-  @apply grid gap-5;
+  @apply grid min-w-0 grid-cols-1 gap-5;
+}
+/* Grid and flex children may shrink below their content (long selects, titles), so nothing pushes the page sideways */
+.page > *,
+.split > *,
+.card {
+  @apply min-w-0;
+}
+.portal select {
+  @apply max-w-full text-ellipsis;
+}
+/* A one-column grid (no grid-cols-*) is as wide as the screen, not as its widest field. In the components
+   layer so a grid-cols-* utility on the same element still wins. */
+@layer components {
+  .portal .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.toolbar select,
+.toolbar input[type='search'] {
+  @apply w-full sm:w-auto;
 }
 
 .hello {
@@ -115,7 +135,7 @@
 }
 
 .tabs {
-  @apply inline-flex rounded-full bg-neutral-200/70 p-1;
+  @apply inline-flex max-w-full flex-wrap gap-0.5 rounded-2xl bg-neutral-200/70 p-1 sm:rounded-full;
 }
 .tabs button {
   @apply min-h-9 cursor-pointer rounded-full px-4 text-sm font-semibold text-neutral-600 transition-colors duration-200 hover:text-neutral-900;
@@ -204,13 +224,13 @@
 
 /* ---------- Overview ---------- */
 .stats {
-  @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
+  @apply grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4;
 }
 .stat {
-  @apply grid cursor-pointer gap-1 rounded-lg border border-neutral-200 bg-white p-5 text-left transition-colors duration-200 hover:border-neutral-400;
+  @apply grid cursor-pointer gap-1 rounded-lg border border-neutral-200 bg-white min-w-0 p-4 sm:p-5 text-left transition-colors duration-200 hover:border-neutral-400;
 }
 .stat strong {
-  @apply font-display text-4xl font-semibold;
+  @apply font-display text-3xl sm:text-4xl font-semibold;
 }
 .stat span {
   @apply text-sm text-neutral-500;
@@ -251,10 +271,10 @@
 }
 
 .board {
-  @apply grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-2;
+  @apply grid gap-3 pb-2 md:auto-cols-[minmax(220px,1fr)] md:grid-flow-col md:overflow-x-auto;
 }
 .col {
-  @apply grid min-h-52 content-start gap-2 rounded-lg bg-neutral-100 p-3;
+  @apply grid content-start gap-2 rounded-lg bg-neutral-100 p-3 md:min-h-52;
 }
 .col h2 {
   @apply px-1 text-xs font-bold tracking-[0.1em] uppercase;
@@ -324,6 +344,24 @@
 }
 .table tbody tr.static {
   @apply cursor-default;
+}
+/* Phones: each row becomes a small card (first cell on its own line, the rest wrap below) */
+@media (width < 48rem) {
+  .table thead {
+    @apply hidden;
+  }
+  .table tbody tr {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 py-3.5;
+  }
+  .table td {
+    @apply border-0 p-0;
+  }
+  .table td:first-child {
+    @apply basis-full;
+  }
+  .table td:last-child .item-actions {
+    @apply justify-start;
+  }
 }
 
 .dir-admin li {

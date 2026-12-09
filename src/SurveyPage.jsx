@@ -433,7 +433,7 @@ export default function SurveyPage({ slug }) {
 
               {sent && !closed && (
                 <div className="mt-6 rounded-lg bg-emerald-50 p-5 text-emerald-900">
-                  <p className="font-semibold">Welcome back. Your answers are sent ({answeredCount} so far).</p>
+                  <p className="font-semibold">Welcome back. Your answers are sent{answeredCount ? ` (${answeredCount} so far)` : ''}.</p>
                   <p className="mt-1 text-sm">Add more or change any answer, then press “Send my answers” again.</p>
                 </div>
               )}

@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import {
   BOOKING_URL,
   CHANNELS,
-  COMMS_EMAIL,
   GUIDE_URL,
   MAGAZINE_NAME,
   MAGAZINE_SUBMIT_URL,
-  MINISTER,
+  GUILD,
+  GUILD_CABINET,
   SPOTLIGHT_FORM_URL,
 } from './config.js'
 import { getAnswers, getCabinet, getCurrentIssue, getMinistries, getPublicEvents, sendSuggestion } from './lib/db.js'
@@ -46,11 +46,11 @@ const GUIDE = [
 ]
 
 const NAV = [
+  ['guild', 'Your Guild'],
   ['this-week', 'This week'],
   ['spotlight', 'Spotlight'],
   ['magazine', 'Magazine'],
   ['guide', 'Student Guide'],
-  ['guild', 'Your Guild'],
 ]
 
 // A link button; when its URL isn't set yet, clicking shows "Coming soon" instead
@@ -106,7 +106,7 @@ function Nav() {
     <header className={`nav ${open ? 'is-open' : ''}`}>
       <a className="nav-brand" href="#top" onClick={close}>
         <span className="wm">CMU-Africa Student Guild</span>
-        <span className="nav-sub">Communications</span>
+        <span className="nav-sub">{GUILD.term}</span>
       </a>
       <nav className="nav-links" aria-label="Sections">
         {NAV.map(([id, label]) => (
@@ -286,26 +286,42 @@ const initials = (name) =>
     .join('')
     .toUpperCase()
 
-function Cabinet({ ministries }) {
-  const cabinet = useData(getCabinet, [])
-  const name = (id) => ministries.find((m) => m.id === id)?.name || ''
-  if (cabinet.length === 0) return null
+// Same person if two words of their names match (the roster uses short names)
+const samePerson = (a, b) => {
+  const words = (n) => new Set(n.toLowerCase().split(/\s+/).filter((w) => w.length > 2))
+  const wa = words(a)
+  return [...words(b)].filter((w) => wa.has(w)).length >= 2
+}
+
+// The official roster, with any bio or photo a minister saved in the portal
+function Cabinet() {
+  const saved = useData(getCabinet, [])
+  const cabinet = GUILD_CABINET.map((c) => {
+    const s = saved.find((m) => samePerson(m.full_name, c.name))
+    return { ...c, bio: s?.bio || c.bio, photo: s?.photo_url || c.photo }
+  })
 
   return (
     <section id="guild" className="wrap section">
-      <p className="label">Your Guild 2026–27</p>
+      <p className="label">Your Guild {GUILD.term}</p>
       <h2>The people who represent you</h2>
+      <p className="body">
+        Elected by students in the 2026 Guild elections. Each of them is one email away, or send your message
+        through <a href="#ask">Ask the Guild</a> and it reaches the right person.
+      </p>
       <ul className="cabinet">
         {cabinet.map((m) => (
-          <li key={m.full_name + m.title}>
-            {m.photo_url ? (
-              <img src={m.photo_url} alt="" loading="lazy" />
+          <li key={m.name}>
+            {m.photo ? (
+              <img src={m.photo} alt={m.name} loading="lazy" />
             ) : (
-              <span className="avatar">{initials(m.full_name)}</span>
+              <span className="avatar">{initials(m.name)}</span>
             )}
-            <strong>{m.full_name}</strong>
-            <span>{m.title || name(m.ministry_id)}</span>
-            {m.bio && <p>{m.bio}</p>}
+            <span>{m.title}</span>
+            <strong>{m.name}</strong>
+            <small>{m.program}</small>
+            <p>{m.bio || m.words}</p>
+            <a href={`mailto:${m.email}`}>{m.email}</a>
           </li>
         ))}
       </ul>
@@ -324,19 +340,21 @@ export default function App() {
 
       <section id="top" className="hero">
         <div className="hero-copy">
-          <p className="label">CMU-Africa Student Guild · Communications</p>
+          <p className="label">
+            {GUILD.name} · {GUILD.term}
+          </p>
           <h1>
-            <span>Clear.</span>
-            <span>Consistent.</span>
-            <span className="red">Connected.</span>
+            <span>One Guild.</span>
+            <span>Every student.</span>
+            <span className="red">Heard.</span>
           </h1>
           <p className="hero-lead">
-            Everything happening at the Guild in one place: this week’s events, the people and projects on our campus,
-            and answers to your questions.
+            The elected voice of the students of Carnegie Mellon University Africa. Find out what’s happening this
+            week, meet your ministers, and tell us what you need.
           </p>
           <div className="actions">
-            <a className="btn btn-red" href="#this-week">
-              This week
+            <a className="btn btn-red" href="#guild">
+              Meet your Guild
             </a>
             <a className="btn btn-line" href="#ask">
               Ask the Guild
@@ -345,23 +363,28 @@ export default function App() {
         </div>
 
         <div className="hero-visual">
-          <div className="arch">
-            <img src="/candidate.jpg" alt={MINISTER.name} />
-          </div>
+          <figure className="hero-photo">
+            <img src={GUILD.photo} alt={GUILD.photoCaption} />
+            <figcaption>{GUILD.photoCaption}</figcaption>
+          </figure>
           <div className="ballot">
             <p className="ballot-head">
-              <span>Your minister</span>
-              <span>{MINISTER.role}</span>
+              <span>Write to the Guild</span>
+              <span>Kigali</span>
             </p>
             <div className="ballot-row">
               <div>
-                <strong>{MINISTER.name}</strong>
+                <a href={`mailto:${GUILD.email}`}>
+                  <strong>{GUILD.email}</strong>
+                </a>
                 <em>Messages answered within 48 hours</em>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <Cabinet />
 
       <ThisWeek />
 
@@ -496,17 +519,17 @@ export default function App() {
 
       <AskTheGuild ministries={ministries} />
 
-      <Cabinet ministries={ministries} />
-
       <footer className="foot">
         <div className="foot-row">
-          <span>CMU-Africa Student Guild · Ministry of Communications</span>
+          <span>
+            {GUILD.name} · {GUILD.term}
+          </span>
+          <a href={`mailto:${GUILD.email}`}>{GUILD.email}</a>
           {channels.map(([label, url]) => (
             <a key={label} href={url} target="_blank" rel="noreferrer">
               {label}
             </a>
           ))}
-          {COMMS_EMAIL && <a href={`mailto:${COMMS_EMAIL}`}>{COMMS_EMAIL}</a>}
           <a href="/admin">Guild members: sign in</a>
         </div>
       </footer>

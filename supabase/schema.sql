@@ -17,14 +17,16 @@ create table if not exists ministries (
 );
 
 insert into ministries (id, name, handles, sort) values
-  ('president', 'Guild President',               'The Guild''s overall direction and the administration', 0),
-  ('academic',  'Academic Affairs & Research',   'Courses, research and academic concerns',              1),
-  ('social',    'Social Affairs',                'Events, clubs and campus life',                        2),
-  ('finance',   'Finance',                       'Funding for student initiatives',                      3),
-  ('sports',    'Sports & Wellness',             'Wellbeing, sports and safety',                         4),
-  ('intl',      'International Affairs',         'Exchanges and international opportunities',            5),
-  ('comms',     'Communications',                'Announcements, the magazine and getting featured',     6)
-on conflict (id) do nothing;
+  ('president', 'Guild President',                            'The Guild''s overall direction and the administration',     0),
+  ('vp',        'Vice President',                             'Coordinating the cabinet and following up on commitments',  1),
+  ('auditor',   'Auditor General',                            'Accountability and how Guild funds are used',               2),
+  ('academic',  'Academics & Research',                       'Courses, faculty, research and academic concerns',          3),
+  ('comms',     'Communications',                             'Announcements, the magazine and getting featured',          4),
+  ('social',    'Social Affairs',                             'Events, clubs and campus life',                             5),
+  ('finance',   'Treasury',                                   'Guild budget and funding for student initiatives',          6),
+  ('intl',      'International Students Affairs & Inclusion', 'Visas, settling in and making everyone feel at home',       7),
+  ('sports',    'Sports & Wellness',                          'Wellbeing, sports and safety',                              8)
+on conflict (id) do update set name = excluded.name, handles = excluded.handles, sort = excluded.sort;
 
 -- ---------- Members (the Guild team) ----------
 create table if not exists members (

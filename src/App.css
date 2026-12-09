@@ -250,7 +250,7 @@ section[id] {
 /* ---------- Hero ---------- */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: min(820px, calc(100svh - 62px));
 }
 
@@ -263,7 +263,7 @@ section[id] {
 
 .hero h1 {
   margin-top: 22px;
-  font-size: clamp(3rem, 7vw, 6.2rem);
+  font-size: clamp(2.8rem, 5.6vw, 5.2rem);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -348,23 +348,27 @@ section[id] {
   background: var(--tartan);
 }
 
-.arch {
-  width: min(100%, 360px);
-  padding: 10px;
+.hero-photo {
+  width: 100%;
+  max-width: 620px;
+  padding: 10px 10px 0;
   background: #fff;
-  border-radius: 999px 999px 0 0;
 }
 
-.arch img {
+.hero-photo img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
-  object-position: 50% 18%;
-  border-radius: 999px 999px 0 0;
+}
+
+.hero-photo figcaption {
+  padding: 8px 2px 10px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
 }
 
 .hero-visual .ballot {
-  width: min(100%, 380px);
+  width: min(100%, 620px);
   margin-top: -2px;
 }
 
@@ -773,9 +777,6 @@ section[id] {
     padding-left: 16px;
     padding-right: 16px;
   }
-  .arch {
-    width: 230px;
-  }
   .hero-visual .ballot {
     width: 100%;
     max-width: 320px;
@@ -997,10 +998,11 @@ section[id] {
 .cabinet img,
 .cabinet .avatar {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 5 / 6;
   margin-bottom: 10px;
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: 50% 25%;
+  background: var(--paper, #f4f1ec);
 }
 
 .cabinet .avatar {
@@ -1013,14 +1015,35 @@ section[id] {
 }
 
 .cabinet strong {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 800;
+  line-height: 1.25;
 }
 
 .cabinet span {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--red);
+}
+
+.cabinet small {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.cabinet a {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cabinet + .body,
+#guild > .body {
+  margin-top: 14px;
 }
 
 .cabinet p {

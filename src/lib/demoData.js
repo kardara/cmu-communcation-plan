@@ -1,4 +1,5 @@
 // Sample data for demo mode (no Supabase connected). Lives only in this browser.
+import { GUILD_CABINET } from '../config.js'
 import { addDays, mondayOf, nextUpdateMonday, ymd } from './dates.js'
 
 const at = (dateStr, time) => new Date(`${dateStr}T${time}:00+02:00`).toISOString()
@@ -6,12 +7,14 @@ const hoursAgo = (h) => new Date(Date.now() - h * 3600000).toISOString()
 
 export const MINISTRIES = [
   { id: 'president', name: 'Guild President', handles: 'The Guild’s overall direction and the administration', sort: 0 },
-  { id: 'academic', name: 'Academic Affairs & Research', handles: 'Courses, research and academic concerns', sort: 1 },
-  { id: 'social', name: 'Social Affairs', handles: 'Events, clubs and campus life', sort: 2 },
-  { id: 'finance', name: 'Finance', handles: 'Funding for student initiatives', sort: 3 },
-  { id: 'sports', name: 'Sports & Wellness', handles: 'Wellbeing, sports and safety', sort: 4 },
-  { id: 'intl', name: 'International Affairs', handles: 'Exchanges and international opportunities', sort: 5 },
-  { id: 'comms', name: 'Communications', handles: 'Announcements, the magazine and getting featured', sort: 6 },
+  { id: 'vp', name: 'Vice President', handles: 'Coordinating the cabinet and following up on commitments', sort: 1 },
+  { id: 'auditor', name: 'Auditor General', handles: 'Accountability and how Guild funds are used', sort: 2 },
+  { id: 'academic', name: 'Academics & Research', handles: 'Courses, faculty, research and academic concerns', sort: 3 },
+  { id: 'comms', name: 'Communications', handles: 'Announcements, the magazine and getting featured', sort: 4 },
+  { id: 'social', name: 'Social Affairs', handles: 'Events, clubs and campus life', sort: 5 },
+  { id: 'finance', name: 'Treasury', handles: 'Guild budget and funding for student initiatives', sort: 6 },
+  { id: 'intl', name: 'International Students Affairs & Inclusion', handles: 'Visas, settling in and making everyone feel at home', sort: 7 },
+  { id: 'sports', name: 'Sports & Wellness', handles: 'Wellbeing, sports and safety', sort: 8 },
 ]
 
 export function demoSeed() {
@@ -27,30 +30,26 @@ export function demoSeed() {
   return {
     ministries: MINISTRIES,
     members: [
-      { ...member('abdoulaz@andrew.cmu.edu', 'Abdoulaye Zakaria Djerou', 'Communications Minister', 'comms', 'admin'),
-        bio: 'Making sure every student hears about every event, talk and opportunity, on time.', photo_url: '/candidate.jpg' },
-      member('president@andrew.cmu.edu', 'Guild President (sample)', 'Guild President', 'president', 'admin'),
-      member('academic@andrew.cmu.edu', 'Academic Minister (sample)', 'Minister of Academic Affairs & Research', 'academic', 'minister'),
-      member('social@andrew.cmu.edu', 'Social Minister (sample)', 'Minister of Social Affairs', 'social', 'minister'),
-      member('finance@andrew.cmu.edu', 'Finance Minister (sample)', 'Minister of Finance', 'finance', 'minister'),
-      member('sports@andrew.cmu.edu', 'Sports Minister (sample)', 'Minister of Sports & Wellness', 'sports', 'minister'),
-      member('intl@andrew.cmu.edu', 'International Minister (sample)', 'Minister of International Affairs', 'intl', 'minister'),
+      ...GUILD_CABINET.map((c) => ({
+        ...member(c.email, c.name, c.title, c.ministry_id, ['president', 'vp', 'comms'].includes(c.ministry_id) ? 'admin' : 'minister'),
+        bio: c.bio || '', photo_url: c.photo,
+      })),
       member('writer@andrew.cmu.edu', 'Comms Volunteer (sample)', 'Writer, The Plaid Monthly', 'comms', 'comms'),
     ],
     submissions: [
-      { id: id(), created_at: hoursAgo(30), created_by: 'social@andrew.cmu.edu', ministry_id: 'social', category: 'event',
+      { id: id(), created_at: hoursAgo(30), created_by: 'iizanyib@andrew.cmu.edu', ministry_id: 'social', category: 'event',
         title: 'Culture Night 2026', details: 'Food, music and performances from every country on campus. Sign-ups for performers open now.',
         happens_on: addDays(monday, 4), link: '', week_of: monday, status: 'approved', comms_note: '' },
-      { id: id(), created_at: hoursAgo(20), created_by: 'academic@andrew.cmu.edu', ministry_id: 'academic', category: 'deadline',
+      { id: id(), created_at: hoursAgo(20), created_by: 'dadekeye@andrew.cmu.edu', ministry_id: 'academic', category: 'deadline',
         title: 'Course feedback survey closes', details: 'Five minutes, anonymous, and it shapes next semester’s courses.',
         happens_on: addDays(monday, 2), link: '', week_of: monday, status: 'pending', comms_note: '' },
-      { id: id(), created_at: hoursAgo(8), created_by: 'intl@andrew.cmu.edu', ministry_id: 'intl', category: 'opportunity',
+      { id: id(), created_at: hoursAgo(8), created_by: 'wwanjohi@andrew.cmu.edu', ministry_id: 'intl', category: 'opportunity',
         title: 'Pittsburgh exchange info session', details: 'Hear from students who spent a semester in Pittsburgh.',
         happens_on: addDays(monday, 1), link: '', week_of: monday, status: 'pending', comms_note: '' },
-      { id: id(), created_at: hoursAgo(4), created_by: 'finance@andrew.cmu.edu', ministry_id: 'finance', category: 'decision',
+      { id: id(), created_at: hoursAgo(4), created_by: 'eokonkwo@andrew.cmu.edu', ministry_id: 'finance', category: 'decision',
         title: 'Club funding round 2 approved', details: 'Eight clubs received funding for next term. Details sent to club leads.',
         happens_on: null, link: '', week_of: monday, status: 'pending', comms_note: '' },
-      { id: id(), created_at: hoursAgo(200), created_by: 'sports@andrew.cmu.edu', ministry_id: 'sports', category: 'event',
+      { id: id(), created_at: hoursAgo(200), created_by: 'foyedira@andrew.cmu.edu', ministry_id: 'sports', category: 'event',
         title: 'Saturday football', details: 'Every Saturday, 8 AM.', happens_on: addDays(thisMonday, 5), link: '',
         week_of: thisMonday, status: 'published', comms_note: '' },
     ],
@@ -64,7 +63,7 @@ export function demoSeed() {
       { id: id(), created_at: hoursAgo(300), name: '', email: '', ministry_id: 'sports', status: 'answered',
         message: 'Is there a gym schedule for evenings?',
         reply: 'Yes: the gym is open until 9 PM on weekdays. The full schedule is now in the Student Guide.',
-        answered_at: hoursAgo(280), answered_by: 'sports@andrew.cmu.edu', publish: true },
+        answered_at: hoursAgo(280), answered_by: 'foyedira@andrew.cmu.edu', publish: true },
     ],
     spotlights: [
       { id: id(), created_at: hoursAgo(90), kind: 'student', full_name: 'Sample Student A', email: '', program: 'MSIT', class_year: '2027',
@@ -80,19 +79,19 @@ export function demoSeed() {
       { id: 'issue-1', number: 1, title: 'Meet your Guild', month: `${today.slice(0, 7)}-01`, status: 'editing', pdf_url: '', created_at: hoursAgo(300) },
     ],
     magazine_stories: [
-      { id: id(), issue_id: 'issue-1', section: 'Cover story', title: 'Meet your Guild: seven ministers, one promise', author: 'Comms team', owner: 'abdoulaz@andrew.cmu.edu', stage: 'writing', notes: '', created_at: hoursAgo(200) },
+      { id: id(), issue_id: 'issue-1', section: 'Cover story', title: 'Meet your Guild: nine students, one promise', author: 'Comms team', owner: 'abdoulaz@andrew.cmu.edu', stage: 'writing', notes: '', created_at: hoursAgo(200) },
       { id: id(), issue_id: 'issue-1', section: 'Student of the Month', title: 'Student of the Month', author: '', owner: 'writer@andrew.cmu.edu', stage: 'pitch', notes: 'Pick from the weekly spotlights.', created_at: hoursAgo(150) },
       { id: id(), issue_id: 'issue-1', section: 'Clubs & events', title: 'Culture Night in photos', author: 'Photography club', owner: '', stage: 'pitch', notes: '', created_at: hoursAgo(100) },
     ],
     events: [
-      { id: id(), created_at: hoursAgo(100), created_by: 'social@andrew.cmu.edu', ministry_id: 'social', title: 'Culture Night 2026',
+      { id: id(), created_at: hoursAgo(100), created_by: 'iizanyib@andrew.cmu.edu', ministry_id: 'social', title: 'Culture Night 2026',
         starts_at: at(addDays(monday, 4), '18:00'), ends_at: at(addDays(monday, 4), '21:00'), location: 'Main atrium',
         description: 'Food, music and performances from every country on campus.', link: '', public: true },
-      { id: id(), created_at: hoursAgo(100), created_by: 'intl@andrew.cmu.edu', ministry_id: 'intl', title: 'Pittsburgh exchange info session',
+      { id: id(), created_at: hoursAgo(100), created_by: 'wwanjohi@andrew.cmu.edu', ministry_id: 'intl', title: 'Pittsburgh exchange info session',
         starts_at: at(addDays(monday, 1), '13:00'), ends_at: null, location: 'Room B201', description: '', link: '', public: true },
       { id: id(), created_at: hoursAgo(100), created_by: 'abdoulaz@andrew.cmu.edu', ministry_id: 'president', title: 'Guild cabinet meeting',
         starts_at: at(addDays(today, 2), '17:30'), ends_at: null, location: 'Guild office', description: 'Ministers only.', link: '', public: false },
-      { id: id(), created_at: hoursAgo(100), created_by: 'sports@andrew.cmu.edu', ministry_id: 'sports', title: 'Saturday football',
+      { id: id(), created_at: hoursAgo(100), created_by: 'foyedira@andrew.cmu.edu', ministry_id: 'sports', title: 'Saturday football',
         starts_at: at(addDays(thisMonday, 5), '08:00'), ends_at: null, location: 'Sports field', description: '', link: '', public: true },
     ],
   }

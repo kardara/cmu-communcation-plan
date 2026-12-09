@@ -1123,7 +1123,7 @@ function Builder({ survey, responses, onSaved, ctx }) {
           rel="noreferrer"
           title={dirty ? 'Save first to preview your changes' : ''}
         >
-          Preview <Icon name="external" size={14} />
+          {survey.status === 'open' ? 'Student page' : 'Preview'} <Icon name="external" size={14} />
         </a>
         {dirty && <span className="muted text-sm">Unsaved changes</span>}
         {msg && <Pill tone="green">{msg}</Pill>}
@@ -1278,7 +1278,7 @@ function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
             </button>
           )}
           <a className="a-btn small" href={`/s/${survey.slug}?preview`} target="_blank" rel="noreferrer">
-            Preview <Icon name="external" size={14} />
+            {status === 'open' ? 'Open the student page' : 'Preview'} <Icon name="external" size={14} />
           </a>
           {ctx.isComms && status !== 'open' && (
             <button type="button" className="a-btn small primary" onClick={() => setStatus('open')}>

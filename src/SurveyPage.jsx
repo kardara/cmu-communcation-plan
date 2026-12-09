@@ -216,7 +216,9 @@ export default function SurveyPage({ slug }) {
   const [codeMsg, setCodeMsg] = useState('')
   const [copied, setCopied] = useState(false)
   const top = useRef(null)
-  const preview = survey?.preview || new URLSearchParams(location.search).has('preview')
+  // Preview (nothing is sent) only while the survey is not open to students: a draft seen by the Guild,
+  // or ?preview on a closed survey. Once it is open, every link is the real survey.
+  const preview = !!survey && survey.status !== 'open' && (survey.preview || new URLSearchParams(location.search).has('preview'))
 
   useEffect(() => {
     getSurveyBySlug(slug)
@@ -344,11 +346,6 @@ export default function SurveyPage({ slug }) {
               <Icon name="star" size={16} className="shrink-0" /> Preview: answers are not sent
               {survey?.status === 'draft' ? ' (this survey is still a draft, open it first)' : ''}.
             </p>
-            {survey && !survey.preview && survey.status === 'open' && (
-              <a href={`/s/${slug}`} className="underline underline-offset-4 hover:text-amber-950">
-                The survey is open: answer it for real →
-              </a>
-            )}
           </div>
         )}
 

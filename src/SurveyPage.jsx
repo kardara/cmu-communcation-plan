@@ -339,10 +339,17 @@ export default function SurveyPage({ slug }) {
 
       <main ref={top} className="mx-auto max-w-3xl scroll-mt-24 pb-10 sm:px-5 sm:py-10 md:py-14">
         {preview && (
-          <p className="flex items-center gap-2 bg-amber-50 px-5 py-3 sm:mb-6 sm:rounded-md sm:px-4 text-sm font-semibold text-amber-800">
-            <Icon name="star" size={16} /> Preview: answers are not sent
-            {survey?.status === 'draft' ? ' (this survey is still a draft)' : ''}.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-800 sm:mb-6 sm:rounded-md sm:px-4">
+            <p className="flex items-center gap-2">
+              <Icon name="star" size={16} className="shrink-0" /> Preview: answers are not sent
+              {survey?.status === 'draft' ? ' (this survey is still a draft, open it first)' : ''}.
+            </p>
+            {survey && !survey.preview && survey.status === 'open' && (
+              <a href={`/s/${slug}`} className="underline underline-offset-4 hover:text-amber-950">
+                The survey is open: answer it for real →
+              </a>
+            )}
+          </div>
         )}
 
         {survey === undefined && <div className="h-96 animate-pulse bg-neutral-200/60 sm:rounded-xl" />}

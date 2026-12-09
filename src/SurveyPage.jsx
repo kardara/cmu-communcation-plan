@@ -22,7 +22,7 @@ const isAnswered = (q, a) => {
 function ScaleButtons({ name, value, onChange, scale, allowNa = true }) {
   const labels = SCALES[scale] || SCALES.satisfaction
   return (
-    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={name} className={`grid gap-1.5 sm:flex ${allowNa ? 'grid-cols-6' : 'grid-cols-5'}`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
@@ -32,7 +32,7 @@ function ScaleButtons({ name, value, onChange, scale, allowNa = true }) {
           aria-label={`${n}: ${labels[n - 1]}`}
           title={labels[n - 1]}
           onClick={() => onChange(n)}
-          className={`grid size-11 cursor-pointer place-items-center rounded-md border text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-4 focus-visible:ring-brand-100 focus-visible:outline-none ${
+          className={`grid h-12 cursor-pointer place-items-center rounded-md border text-base sm:size-11 sm:text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-4 focus-visible:ring-brand-100 focus-visible:outline-none ${
             value === n
               ? 'border-brand-600 bg-brand-600 text-white'
               : 'border-neutral-300 bg-white text-neutral-700 hover:border-brand-400 hover:bg-brand-50'
@@ -47,7 +47,7 @@ function ScaleButtons({ name, value, onChange, scale, allowNa = true }) {
           role="radio"
           aria-checked={value === NA}
           onClick={() => onChange(NA)}
-          className={`h-11 cursor-pointer rounded-md border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:ring-4 focus-visible:ring-brand-100 focus-visible:outline-none ${
+          className={`h-12 cursor-pointer rounded-md border text-sm font-semibold sm:h-11 sm:px-3 transition-colors duration-150 focus-visible:ring-4 focus-visible:ring-brand-100 focus-visible:outline-none ${
             value === NA
               ? 'border-neutral-700 bg-neutral-700 text-white'
               : 'border-neutral-300 bg-white text-neutral-500 hover:bg-neutral-50'
@@ -60,30 +60,41 @@ function ScaleButtons({ name, value, onChange, scale, allowNa = true }) {
   )
 }
 
-function ScaleLegend({ scale }) {
+function ScaleLegend({ scale, sticky }) {
   const labels = SCALES[scale] || SCALES.satisfaction
   return (
-    <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
-      <span>
-        <strong className="text-neutral-700">1</strong> {labels[0]}
-      </span>
-      <span>
-        <strong className="text-neutral-700">3</strong> {labels[2]}
-      </span>
-      <span>
-        <strong className="text-neutral-700">5</strong> {labels[4]}
-      </span>
-      <span>
-        <strong className="text-neutral-700">N/A</strong> Doesn’t apply to me
-      </span>
-    </p>
+    <div
+      className={`grid gap-1 text-xs text-neutral-500 ${
+        sticky
+          ? 'sticky top-[78px] z-10 -mx-5 border-b border-neutral-100 bg-white/95 px-5 py-2.5 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0'
+          : ''
+      }`}
+    >
+      <p className="flex justify-between gap-4 sm:justify-start">
+        <span>
+          <strong className="text-neutral-800">1</strong> {labels[0]}
+        </span>
+        <span className="hidden sm:inline">
+          <strong className="text-neutral-800">3</strong> {labels[2]}
+        </span>
+        <span className="text-right">
+          <strong className="text-neutral-800">5</strong> {labels[4]}
+        </span>
+        <span className="hidden sm:inline">
+          <strong className="text-neutral-800">N/A</strong> Doesn’t apply to me
+        </span>
+      </p>
+      <p className="sm:hidden">
+        <strong className="text-neutral-800">N/A</strong> Doesn’t apply to me
+      </p>
+    </div>
   )
 }
 
 function Question({ q, value, onChange, missing }) {
   const head = (
     <div className="mb-4">
-      <h3 className="text-[17px] leading-snug font-semibold text-neutral-900">
+      <h3 className="text-[17px] leading-snug font-semibold text-pretty text-neutral-900">
         {q.label}
         {q.required && (
           <span className="ml-1 text-brand-600" aria-label="required">
@@ -98,10 +109,10 @@ function Question({ q, value, onChange, missing }) {
   if (q.type === 'grid') {
     body = (
       <>
-        <ScaleLegend scale={q.scale} />
+        <ScaleLegend scale={q.scale} sticky={(q.rows || []).length > 2} />
         <ul className="mt-3 divide-y divide-neutral-100 border-y border-neutral-100">
           {(q.rows || []).map((row) => (
-            <li key={row} className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+            <li key={row} className="flex flex-col gap-2.5 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
               <span className="text-[15px] text-neutral-800 md:max-w-[46%]">{row}</span>
               <ScaleButtons name={row} scale={q.scale} value={value?.[row]} onChange={(v) => onChange({ ...(value || {}), [row]: v })} />
             </li>
@@ -296,7 +307,7 @@ export default function SurveyPage({ slug }) {
     }
   }
 
-  const card = 'overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5'
+  const card = 'border-b border-steel bg-white sm:overflow-hidden sm:rounded-xl sm:border sm:shadow-xl sm:shadow-black/5'
   const inSection = typeof step === 'number' && step >= 0 && step < total
 
   return (
@@ -304,12 +315,18 @@ export default function SurveyPage({ slug }) {
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur">
         <Ribbon />
         <div className="mx-auto flex h-[68px] max-w-3xl items-center justify-between gap-4 border-b border-steel px-5">
-          <a href="/" className="rounded-md">
-            <Brand />
+          <a href="/" className="min-w-0 rounded-md">
+            <Brand sub="CMU-Africa" />
           </a>
           {survey && inSection && (
-            <span className="text-sm font-semibold text-neutral-500">
-              {answeredCount} answered · {step + 1} / {total}
+            <span className="shrink-0 text-right text-sm leading-tight font-semibold text-neutral-500">
+              <span className="block text-neutral-900 sm:inline">
+                {step + 1} / {total}
+              </span>
+              <span className="block text-xs font-normal sm:inline sm:text-sm sm:font-semibold">
+                <span className="hidden sm:inline"> · </span>
+                {answeredCount} answered
+              </span>
             </span>
           )}
         </div>
@@ -320,18 +337,18 @@ export default function SurveyPage({ slug }) {
         )}
       </header>
 
-      <main ref={top} className="mx-auto max-w-3xl scroll-mt-24 px-5 py-10 md:py-14">
+      <main ref={top} className="mx-auto max-w-3xl scroll-mt-24 pb-10 sm:px-5 sm:py-10 md:py-14">
         {preview && (
-          <p className="mb-6 flex items-center gap-2 rounded-md bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          <p className="flex items-center gap-2 bg-amber-50 px-5 py-3 sm:mb-6 sm:rounded-md sm:px-4 text-sm font-semibold text-amber-800">
             <Icon name="star" size={16} /> Preview: answers are not sent
             {survey?.status === 'draft' ? ' (this survey is still a draft)' : ''}.
           </p>
         )}
 
-        {survey === undefined && <div className="h-96 animate-pulse rounded-xl bg-neutral-200/60" />}
+        {survey === undefined && <div className="h-96 animate-pulse bg-neutral-200/60 sm:rounded-xl" />}
 
         {survey === null && (
-          <div className="rounded-xl border border-steel bg-white p-8">
+          <div className="border-b border-steel bg-white p-6 sm:rounded-xl sm:border sm:p-8">
             <h1 className="font-display text-3xl font-semibold">Survey not found</h1>
             <p className="mt-2 text-neutral-600">{error || 'The link may be wrong, or the survey is not open yet.'}</p>
             <a href="/" className="btn btn-outline mt-6">
@@ -343,22 +360,22 @@ export default function SurveyPage({ slug }) {
         {/* ---------- Sent ---------- */}
         {survey && (step === 'done' || step === 'done-confirm') && (
           <div className={card}>
-            <Ribbon />
-            <div className="grid gap-6 p-7 md:p-12">
+            <Ribbon className="hidden h-1.5 sm:block" />
+            <div className="grid gap-6 px-5 py-8 sm:p-7 md:p-12">
               {step === 'done' ? (
                 <div>
                   <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                     <Icon name="check" size={28} />
                   </span>
-                  <h1 className="mt-6 font-display text-4xl font-semibold">Thank you.</h1>
-                  <p className="mt-4 max-w-prose text-lg leading-relaxed text-neutral-600">
+                  <h1 className="mt-6 font-display text-3xl font-semibold sm:text-4xl">Thank you.</h1>
+                  <p className="mt-4 max-w-prose leading-relaxed text-neutral-600 sm:text-lg">
                     {survey.thank_you || 'Your answers go straight to the Guild.'}
                   </p>
                 </div>
               ) : (
                 <div>
-                  <h1 className="font-display text-4xl font-semibold">You reached the end.</h1>
-                  <p className="mt-3 text-lg text-neutral-600">
+                  <h1 className="font-display text-3xl font-semibold sm:text-4xl">You reached the end.</h1>
+                  <p className="mt-3 text-neutral-600 sm:text-lg">
                     {changed ? 'You have changes that are not sent yet.' : 'Everything is sent.'}
                   </p>
                 </div>
@@ -373,14 +390,14 @@ export default function SurveyPage({ slug }) {
                     ? 'Come back whenever you like to add more or change an answer, then send again.'
                     : 'You can still change an answer and send again while the survey is open.'}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-3">
+                <div className="mt-4 grid gap-3 sm:flex sm:flex-wrap">
                   {step === 'done-confirm' && changed && (
-                    <button type="button" className="btn btn-red" onClick={() => send(false)} disabled={busy || preview}>
+                    <button type="button" className="btn btn-red w-full sm:w-auto" onClick={() => send(false)} disabled={busy || preview}>
                       {busy ? 'Sending…' : 'Send my changes'}
                     </button>
                   )}
                   {!closed && (
-                    <button type="button" className="btn btn-outline" onClick={() => go(firstOpen)}>
+                    <button type="button" className="btn btn-outline w-full sm:w-auto" onClick={() => go(firstOpen)}>
                       {answeredCount < questionCount ? 'Answer more questions' : 'Review my answers'} <Icon name="arrow" size={18} />
                     </button>
                   )}
@@ -398,7 +415,7 @@ export default function SurveyPage({ slug }) {
                     who you are.
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <code className="rounded-md bg-neutral-100 px-4 py-2 font-mono text-lg font-semibold tracking-wider text-neutral-900">
+                    <code className="rounded-md bg-neutral-100 px-3 py-2 font-mono text-base font-semibold tracking-wider text-neutral-900 sm:px-4 sm:text-lg">
                       {formatCode(code)}
                     </code>
                     <button
@@ -416,7 +433,10 @@ export default function SurveyPage({ slug }) {
                 </div>
               )}
 
-              <a href="/" className="justify-self-start text-sm font-semibold text-neutral-600 underline-offset-4 hover:underline">
+              <a
+                href="/"
+                className="justify-self-center text-sm font-semibold text-neutral-600 sm:justify-self-start underline-offset-4 hover:underline"
+              >
                 Back to the Guild site
               </a>
             </div>
@@ -426,10 +446,12 @@ export default function SurveyPage({ slug }) {
         {/* ---------- Intro ---------- */}
         {survey && step === -1 && (
           <div className={card}>
-            <Ribbon />
-            <div className="p-7 md:p-12">
+            <Ribbon className="hidden h-1.5 sm:block" />
+            <div className="px-5 py-8 sm:p-7 md:p-12">
               <p className="eyebrow">Student Guild survey</p>
-              <h1 className="mt-4 font-display text-4xl leading-tight font-semibold md:text-5xl">{survey.title}</h1>
+              <h1 className="mt-3 font-display text-[32px] leading-[1.15] font-semibold text-balance sm:text-4xl md:text-5xl">
+                {survey.title}
+              </h1>
 
               {sent && !closed && (
                 <div className="mt-6 rounded-lg bg-emerald-50 p-5 text-emerald-900">
@@ -439,39 +461,39 @@ export default function SurveyPage({ slug }) {
               )}
 
               {survey.intro && (
-                <p className="mt-5 max-w-prose text-lg leading-relaxed whitespace-pre-line text-neutral-600">{survey.intro}</p>
+                <p className="mt-5 max-w-prose leading-relaxed whitespace-pre-line text-neutral-600 sm:text-lg">{survey.intro}</p>
               )}
-              <ul className="mt-8 grid gap-3 text-[15px] text-neutral-700 sm:grid-cols-2">
-                <li className="flex items-center gap-3">
-                  <Icon name="clock" size={20} className="text-brand-600" /> Up to {minutesToAnswer(survey)} minutes · {total} short
-                  sections
+              <ul className="mt-7 grid gap-3 text-[15px] text-neutral-700 sm:mt-8 sm:grid-cols-2">
+                <li className="flex items-start gap-3">
+                  <Icon name="clock" size={20} className="mt-px shrink-0 text-brand-600" /> Up to {minutesToAnswer(survey)} minutes ·{' '}
+                  {total} short sections
                 </li>
-                <li className="flex items-center gap-3">
-                  <Icon name="check" size={20} className="text-brand-600" /> Every question is optional
+                <li className="flex items-start gap-3">
+                  <Icon name="check" size={20} className="mt-px shrink-0 text-brand-600" /> Every question is optional
                 </li>
-                <li className="flex items-center gap-3">
-                  <Icon name="lock" size={20} className="text-brand-600" /> Anonymous
+                <li className="flex items-start gap-3">
+                  <Icon name="lock" size={20} className="mt-px shrink-0 text-brand-600" /> Anonymous
                 </li>
-                <li className="flex items-center gap-3">
-                  <Icon name="send" size={20} className="text-brand-600" /> Send anytime, come back to add more
+                <li className="flex items-start gap-3">
+                  <Icon name="send" size={20} className="mt-px shrink-0 text-brand-600" /> Send anytime, come back to add more
                 </li>
                 {survey.closes_at && (
-                  <li className="flex items-center gap-3">
-                    <Icon name="calendar" size={20} className="text-brand-600" /> Open until{' '}
+                  <li className="flex items-start gap-3">
+                    <Icon name="calendar" size={20} className="mt-px shrink-0 text-brand-600" /> Open until{' '}
                     {fmtDate(survey.closes_at, { weekday: 'long', day: 'numeric', month: 'long' })}
                   </li>
                 )}
                 {survey.responses > 0 && (
-                  <li className="flex items-center gap-3">
-                    <Icon name="users" size={20} className="text-brand-600" /> {survey.responses}{' '}
+                  <li className="flex items-start gap-3">
+                    <Icon name="users" size={20} className="mt-px shrink-0 text-brand-600" /> {survey.responses}{' '}
                     {survey.responses === 1 ? 'student has' : 'students have'} answered
                   </li>
                 )}
               </ul>
 
-              <div className="mt-8 rounded-lg border border-neutral-200 bg-paper p-5">
+              <div className="mt-7 rounded-lg border border-neutral-200 bg-paper p-4 sm:mt-8 sm:p-5">
                 <h2 className="flex items-center gap-2 font-semibold text-neutral-900">
-                  <Icon name="lock" size={18} className="text-brand-600" /> How we keep it anonymous
+                  <Icon name="lock" size={18} className="shrink-0 text-brand-600" /> How we keep it anonymous
                 </h2>
                 <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-neutral-600">
                   <li>· Your Andrew email is asked once, only so each student answers once. It is never saved.</li>
@@ -489,8 +511,12 @@ export default function SurveyPage({ slug }) {
                 </p>
               ) : (
                 <>
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <button type="button" className="btn btn-red" onClick={() => go(sent || answeredCount ? firstOpen : 0)}>
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                    <button
+                      type="button"
+                      className="btn btn-red min-h-12 sm:min-h-11"
+                      onClick={() => go(sent || answeredCount ? firstOpen : 0)}
+                    >
                       {sent ? 'Add more answers' : answeredCount ? 'Continue where you left off' : 'Start the survey'}{' '}
                       <Icon name="arrow" size={18} />
                     </button>
@@ -501,11 +527,11 @@ export default function SurveyPage({ slug }) {
                   {!sent && (
                     <div className="mt-6 text-sm">
                       {codeOpen ? (
-                        <form onSubmit={applyCode} className="flex flex-wrap items-end gap-3">
+                        <form onSubmit={applyCode} className="grid gap-3 sm:flex sm:flex-wrap sm:items-end">
                           <label className="grid gap-1.5">
                             <span className="font-semibold text-neutral-700">Your return code</span>
                             <input
-                              className="field w-64 font-mono uppercase"
+                              className="field font-mono uppercase sm:w-64"
                               placeholder="XXXX-XXXX-XXXX-XXXX"
                               value={codeInput}
                               onChange={(e) => setCodeInput(e.target.value)}
@@ -518,7 +544,7 @@ export default function SurveyPage({ slug }) {
                       ) : (
                         <button
                           type="button"
-                          className="font-semibold text-neutral-600 underline underline-offset-4"
+                          className="w-full text-center font-semibold text-neutral-600 underline underline-offset-4 sm:w-auto sm:text-left"
                           onClick={() => setCodeOpen(true)}
                         >
                           Already answered on another device? Use your return code
@@ -535,11 +561,11 @@ export default function SurveyPage({ slug }) {
         {/* ---------- A section ---------- */}
         {survey && inSection && (
           <section className={card}>
-            <div className="p-7 md:p-10">
+            <div className="px-5 py-8 sm:p-7 md:p-10">
               <p className="eyebrow">
                 Section {step + 1} of {total}
               </p>
-              <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">{sections[step].title}</h2>
+              <h2 className="mt-3 font-display text-[28px] leading-tight font-semibold sm:text-3xl md:text-4xl">{sections[step].title}</h2>
               {sections[step].description && <p className="mt-2 text-neutral-600">{sections[step].description}</p>}
               <p className="mt-2 text-sm text-neutral-500">Skip anything you prefer not to answer.</p>
               <div className="mt-8 grid gap-10">
@@ -560,7 +586,7 @@ export default function SurveyPage({ slug }) {
                     )
                     // follow-up questions sit indented under the answer that opened them
                     return q.showIf?.q ? (
-                      <div key={q.id} className="survey-followup -mt-4 border-l-2 border-brand-200 pl-5">
+                      <div key={q.id} className="survey-followup -mt-4 border-l-2 border-brand-200 pl-4 sm:pl-5">
                         {item}
                       </div>
                     ) : (
@@ -569,27 +595,43 @@ export default function SurveyPage({ slug }) {
                   })}
               </div>
             </div>
-            <div className="grid gap-3 border-t border-neutral-100 bg-neutral-50/70 px-7 py-5 md:px-10">
+            <div className="sticky bottom-0 z-10 grid gap-3 border-t border-neutral-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:border-neutral-100 sm:bg-neutral-50/70 sm:px-7 sm:py-5 md:px-10">
               {sendError && (
                 <p role="alert" className="rounded-md bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800">
                   {sendError}
                 </p>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button type="button" className="btn btn-outline" onClick={() => go(step - 1)}>
-                  <Icon name="back" size={18} /> Back
+              <div className="flex items-center justify-between gap-2 sm:gap-3">
+                <button type="button" className="btn btn-outline shrink-0 px-3.5 sm:px-6" onClick={() => go(step - 1)} aria-label="Back">
+                  <Icon name="back" size={18} /> <span className="hidden sm:inline">Back</span>
                 </button>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="grid min-w-0 grow grid-cols-2 gap-2 sm:flex sm:grow-0 sm:items-center sm:gap-3">
                   <button
                     type="button"
-                    className="btn btn-outline"
+                    className="btn btn-outline min-w-0 px-3 sm:px-6"
                     onClick={sendNow}
                     disabled={busy || preview || !answeredCount || (sent && !changed)}
                     title={!answeredCount ? 'Answer at least one question first' : sent && !changed ? 'Everything is already sent' : ''}
                   >
-                    {busy ? 'Sending…' : sent ? (changed ? 'Send my changes' : 'All sent') : 'Send my answers'}
+                    {busy ? (
+                      'Sending…'
+                    ) : sent ? (
+                      changed ? (
+                        <>
+                          <span className="hidden min-[380px]:inline">Send my changes</span>
+                          <span className="min-[380px]:hidden">Send changes</span>
+                        </>
+                      ) : (
+                        'All sent'
+                      )
+                    ) : (
+                      <>
+                        <span className="hidden min-[380px]:inline">Send my answers</span>
+                        <span className="min-[380px]:hidden">Send now</span>
+                      </>
+                    )}
                   </button>
-                  <button type="button" className="btn btn-red" onClick={next}>
+                  <button type="button" className="btn btn-red min-w-0 px-3 sm:px-6" onClick={next}>
                     {step === total - 1 ? 'Finish' : 'Next'} <Icon name="arrow" size={18} />
                   </button>
                 </div>
@@ -601,17 +643,17 @@ export default function SurveyPage({ slug }) {
         {/* ---------- First send: Andrew email ---------- */}
         {survey && step === total && (
           <section className={card}>
-            <Ribbon />
+            <Ribbon className="hidden h-1.5 sm:block" />
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 send(true)
               }}
-              className="grid gap-6 p-7 md:p-10"
+              className="grid gap-6 px-5 py-8 sm:p-7 md:p-10"
             >
               <div>
                 <p className="eyebrow">Send</p>
-                <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">Send your answers</h2>
+                <h2 className="mt-3 font-display text-[28px] leading-tight font-semibold sm:text-3xl md:text-4xl">Send your answers</h2>
                 <p className="mt-2 text-neutral-600">
                   You answered {answeredCount} of {questionCount} questions. That is fine: you can come back later to add more.
                 </p>
@@ -640,11 +682,11 @@ export default function SurveyPage({ slug }) {
                   {sendError}
                 </p>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button type="button" className="btn btn-outline" onClick={() => go(total - 1)}>
                   <Icon name="back" size={18} /> Back to the questions
                 </button>
-                <button className="btn btn-red" disabled={busy || preview || !answeredCount}>
+                <button className="btn btn-red min-h-12 sm:min-h-11" disabled={busy || preview || !answeredCount}>
                   {preview ? 'Preview: not sent' : busy ? 'Sending…' : 'Send my answers'}
                 </button>
               </div>

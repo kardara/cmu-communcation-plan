@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../Icon.jsx'
 import { SPOTLIGHT_FORM_URL } from '../config.js'
 import { insert, remove, update } from '../lib/db.js'
 import { fmtDate } from '../lib/dates.js'
@@ -108,15 +109,15 @@ export default function Spotlights() {
                     <Pill tone={r.kind === 'project' ? 'blue' : 'red'}>{r.kind === 'project' ? 'Project' : 'Student'}</Pill>
                     <strong>{r.full_name}</strong>
                     <span className="muted">{[r.program, r.class_year && `’${r.class_year.slice(-2)}`, r.country].filter(Boolean).join(' · ')}</span>
-                    {r.publish_on && <span className="muted">📅 {fmtDate(r.publish_on)}</span>}
+                    {r.publish_on && <span className="muted inline-flex items-center gap-1"><Icon name="calendar" size={13} /> {fmtDate(r.publish_on)}</span>}
                   </button>
                   {stage !== 'declined' && (
                     <div className="kcard-move">
                       <button type="button" disabled={si === 0} onClick={() => move(r, -1)} aria-label="Back one stage">
-                        ←
+                        <Icon name="back" size={15} className="mx-auto" />
                       </button>
                       <button type="button" disabled={si === STAGES.length - 1} onClick={() => move(r, 1)} aria-label="Next stage">
-                        →
+                        <Icon name="arrow" size={15} className="mx-auto" />
                       </button>
                     </div>
                   )}

@@ -216,6 +216,13 @@ create or replace view public_answers as
 
 grant select on public_cabinet, public_answers to anon, authenticated;
 
+-- Newer Supabase projects don't expose tables to the API by default. These grants let the API reach the
+-- tables; the row-level security policies above still decide which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on ministries, events, magazine_issues to anon;
+grant insert on suggestions to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
 -- ---------- First admin ----------
 -- Replace with your own details, then run this line once. Add everyone else from the Team page.
 -- insert into members (email, full_name, title, ministry_id, role)

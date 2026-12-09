@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+/* Design tokens: see design-system/MASTER.md */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+  /* CMU red */
+  --color-brand-50: #fdf2f4;
+  --color-brand-100: #fbe3e7;
+  --color-brand-200: #f6c4cd;
+  --color-brand-300: #ff8fa0;
+  --color-brand-500: #dc1f3e;
+  --color-brand-600: #c41230;
+  --color-brand-700: #a30f28;
+  --color-brand-800: #800c20;
+
+  /* Dark surfaces */
+  --color-night: #0d1117;
+  --color-night-2: #161b24;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-white font-sans text-slate-900 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-7xl px-5 md:px-8 lg:px-10;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-brand-600;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply min-h-10 px-5;
+  }
+  .btn-red {
+    @apply bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-dark {
+    @apply bg-slate-900 text-white hover:bg-slate-700;
+  }
+  .btn-outline {
+    @apply border border-slate-300 bg-white text-slate-900 hover:border-slate-900;
+  }
+  .btn-outline-light {
+    @apply border border-white/30 text-white hover:border-white hover:bg-white/10;
+  }
+
+  /* Form fields */
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-800;
+  }
+  .field {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 transition-colors duration-200 placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  }
+}
+
+/* Reveal on scroll (the Reveal component toggles .is-in) */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

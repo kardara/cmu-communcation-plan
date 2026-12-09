@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../Icon.jsx'
 import { insert, remove, update } from '../lib/db.js'
 import { addDays, fmtDate, nextUpdateMonday, updateDeadline } from '../lib/dates.js'
 import { CopyButton, Empty, Loading, Modal, Pill, RecordForm, useTable } from './ui.jsx'
@@ -79,12 +80,12 @@ export default function WeeklyUpdate({ ctx }) {
   return (
     <div className="page">
       <div className="toolbar">
-        <button type="button" className="a-btn" onClick={() => setMonday(addDays(monday, -7))}>
-          ←
+        <button type="button" className="a-btn" onClick={() => setMonday(addDays(monday, -7))} aria-label="Previous week">
+          <Icon name="back" size={16} />
         </button>
         <strong className="week-label">Monday {fmtDate(monday, { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
-        <button type="button" className="a-btn" onClick={() => setMonday(addDays(monday, 7))}>
-          →
+        <button type="button" className="a-btn" onClick={() => setMonday(addDays(monday, 7))} aria-label="Next week">
+          <Icon name="arrow" size={16} />
         </button>
         <span className="muted">
           Deadline: {fmtDate(deadline.toISOString(), { weekday: 'long', day: 'numeric', month: 'short' })}, 5 PM

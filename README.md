@@ -28,8 +28,8 @@ npm install
 npm run dev
 ```
 
-Without Supabase keys the portal runs in **demo mode**: sample data, stored only in your browser, with
-one-click sign-in as each role. Use "Reset demo data" in the sidebar to start over.
+The site needs the Supabase keys in `.env` (see `.env.example`); everything is stored in Supabase.
+Styling is Tailwind CSS v4: tokens in `src/index.css`, design rules in `design-system/MASTER.md`.
 
 ## Connect the database (Supabase, free)
 

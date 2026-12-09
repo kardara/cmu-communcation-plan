@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // Link previews need an absolute image URL. On Vercel this resolves to the
 // production domain automatically; set SITE_URL to override (e.g. a custom domain).
@@ -9,6 +10,7 @@ const siteUrl = (process.env.SITE_URL || (host ? `https://${host}` : '')).replac
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     {
       name: 'site-url',
       transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl),

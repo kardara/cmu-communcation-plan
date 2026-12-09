@@ -1,3 +1,4 @@
+import Icon from '../Icon.jsx'
 import { useCallback, useEffect, useState } from 'react'
 import { GUILD_CABINET } from '../config.js'
 import { list } from '../lib/db.js'
@@ -31,7 +32,7 @@ export function Modal({ title, onClose, children }) {
         <div className="modal-head">
           <h3>{title}</h3>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-            ×
+            <Icon name="close" size={20} />
           </button>
         </div>
         {children}

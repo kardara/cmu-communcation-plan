@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DEMO, currentMember, getMinistries, onAuthChange, resetDemo, signIn, signOut } from '../lib/db.js'
-import { MINISTRIES } from '../lib/demoData.js'
+import { currentMember, getMinistries, onAuthChange, signIn, signOut } from '../lib/db.js'
 import Overview from './Overview.jsx'
 import WeeklyUpdate from './WeeklyUpdate.jsx'
 import Suggestions from './Suggestions.jsx'
@@ -10,17 +9,32 @@ import Calendar from './Calendar.jsx'
 import Team from './Team.jsx'
 import './admin.css'
 import { Avatar } from './ui.jsx'
+import Icon from '../Icon.jsx'
 
 // Sidebar pages; comms: true means only admin and comms roles see it
 const PAGES = [
-  ['overview', 'Overview', Overview],
-  ['update', 'Monday update', WeeklyUpdate],
-  ['suggestions', 'Suggestions', Suggestions],
-  ['calendar', 'Calendar', Calendar],
-  ['spotlights', 'Spotlights', Spotlights, { comms: true }],
-  ['magazine', 'Magazine', Magazine, { comms: true }],
-  ['team', 'Team', Team],
+  ['overview', 'Overview', Overview, { icon: 'home' }],
+  ['update', 'Monday update', WeeklyUpdate, { icon: 'send' }],
+  ['suggestions', 'Suggestions', Suggestions, { icon: 'inbox' }],
+  ['calendar', 'Calendar', Calendar, { icon: 'calendar' }],
+  ['spotlights', 'Spotlights', Spotlights, { comms: true, icon: 'star' }],
+  ['magazine', 'Magazine', Magazine, { comms: true, icon: 'book' }],
+  ['team', 'Team', Team, { icon: 'users' }],
 ]
+
+function Brand({ light }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 font-display text-xl font-semibold text-white">
+        G
+      </span>
+      <span className="leading-tight">
+        <strong className={`block text-[15px] font-bold ${light ? 'text-white' : 'text-slate-900'}`}>Student Guild</strong>
+        <small className={`block text-xs ${light ? 'text-slate-400' : 'text-slate-500'}`}>Guild portal</small>
+      </span>
+    </span>
+  )
+}
 
 const ROLE_LABEL = { admin: 'Admin', comms: 'Comms team', minister: 'Minister' }
 
@@ -35,8 +49,7 @@ function SignIn({ notMember, onDone }) {
     setError('')
     try {
       await signIn(email)
-      if (DEMO) onDone()
-      else setState('sent')
+      setState('sent')
     } catch (err) {
       setError(err.message)
       setState('idle')
@@ -45,11 +58,15 @@ function SignIn({ notMember, onDone }) {
 
   return (
     <div className="signin">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-600/25 blur-3xl" />
       <div className="signin-card">
         <a href="/" className="signin-brand">
-          CMU-Africa Student Guild
+          <Brand />
         </a>
-        <h1>Guild portal</h1>
+        <div>
+          <h1>Sign in</h1>
+          <p className="mt-1 text-slate-600">For Guild ministers and the Communications team.</p>
+        </div>
         {notMember && (
           <p className="form-error">
             {notMember} is signed in but is not on the Guild team. Ask the Communications Minister to add you, then sign
@@ -68,11 +85,10 @@ function SignIn({ notMember, onDone }) {
             </label>
             {error && <p className="form-error">{error}</p>}
             <button className="a-btn primary" disabled={state === 'sending'}>
-              {DEMO ? 'Enter demo' : state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
+              {state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
             </button>
           </form>
         )}
-        {DEMO && <DemoPicker onPick={(e) => signIn(e).then(onDone)} />}
         {notMember && (
           <button type="button" className="a-btn" onClick={() => signOut().then(onDone)}>
             Sign out
@@ -83,39 +99,16 @@ function SignIn({ notMember, onDone }) {
   )
 }
 
-// Demo mode only: one-click sign-in as a sample member of each role
-function DemoPicker({ onPick }) {
-  return (
-    <div className="demo-pick">
-      <p>
-        <strong>Demo mode.</strong> No database is connected yet, so sample data is stored in this browser only. Try a
-        role:
-      </p>
-      <div>
-        <button type="button" className="a-btn" onClick={() => onPick('abdoulaz@andrew.cmu.edu')}>
-          Communications Minister (admin)
-        </button>
-        <button type="button" className="a-btn" onClick={() => onPick('writer@andrew.cmu.edu')}>
-          Comms volunteer
-        </button>
-        <button type="button" className="a-btn" onClick={() => onPick('iizanyib@andrew.cmu.edu')}>
-          Social Affairs minister
-        </button>
-      </div>
-    </div>
-  )
-}
-
 export default function Admin() {
   const [me, setMe] = useState(undefined) // undefined: loading
-  const [ministries, setMinistries] = useState(MINISTRIES)
+  const [ministries, setMinistries] = useState([])
   const [page, setPage] = useState(() => location.hash.slice(1) || 'overview')
   const [menu, setMenu] = useState(false)
 
   const refresh = () => currentMember().then(setMe).catch(() => setMe(null))
   useEffect(() => {
     refresh()
-    getMinistries().then(setMinistries)
+    getMinistries().then(setMinistries).catch(() => {})
     return onAuthChange(refresh)
   }, [])
 
@@ -150,47 +143,39 @@ export default function Admin() {
     <div className={`portal ${menu ? 'menu-open' : ''}`}>
       <aside className="side">
         <a href="/" className="side-brand">
-          <span>CMU-Africa</span>
-          Student Guild
+          <Brand light />
         </a>
         <nav onClick={() => setMenu(false)}>
-          {pages.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={title === label ? 'is-active' : ''}>
+          {pages.map(([id, label, , o]) => (
+            <a key={id} href={`#${id}`} className={title === label ? 'is-active' : ''} aria-current={title === label ? 'page' : undefined}>
+              <Icon name={o.icon} size={18} />
               {label}
             </a>
           ))}
         </nav>
         <div className="side-me">
-          <Avatar member={me} size={48} />
-          <strong>{me.full_name}</strong>
-          <span>
-            {ctx.mName(me.ministry_id)} · {ROLE_LABEL[me.role]}
-          </span>
+          <div className="who">
+            <Avatar member={me} size={44} />
+            <div className="min-w-0">
+              <strong className="block truncate">{me.full_name}</strong>
+              <span>
+                {ctx.mName(me.ministry_id)} · {ROLE_LABEL[me.role]}
+              </span>
+            </div>
+          </div>
           <button type="button" className="a-btn small" onClick={() => signOut().then(refresh)}>
-            Sign out
+            <Icon name="logout" size={14} /> Sign out
           </button>
-          {DEMO && (
-            <button
-              type="button"
-              className="a-btn small"
-              onClick={() => {
-                resetDemo()
-                location.reload()
-              }}
-            >
-              Reset demo data
-            </button>
-          )}
         </div>
       </aside>
 
+      {menu && <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 md:hidden" onClick={() => setMenu(false)} />}
       <main className="main">
         <header className="main-head">
-          <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="Menu">
-            ☰
+          <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="Open menu">
+            <Icon name="menu" size={22} />
           </button>
           <h1>{title}</h1>
-          {DEMO && <span className="pill pill-amber">Demo mode · data stays in this browser</span>}
         </header>
         <Page ctx={ctx} />
       </main>

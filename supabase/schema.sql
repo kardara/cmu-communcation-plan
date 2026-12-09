@@ -204,8 +204,13 @@ create policy events_update on events for update using (is_comms() or ministry_i
 create policy events_delete on events for delete using (is_comms() or ministry_id = my_ministry());
 
 -- ---------- Public views (no emails, no private fields) ----------
-create or replace view public_cabinet as
-  select m.full_name, m.title, m.ministry_id, m.bio, m.photo_url, coalesce(n.sort, 99) as sort
+alter table members add column if not exists program text not null default '';
+alter table members add column if not exists words   text not null default '';
+alter table members add column if not exists sort    int;
+drop view if exists public_cabinet;
+create view public_cabinet as
+  select m.full_name, m.title, m.ministry_id, m.bio, m.photo_url, m.program, m.words, m.email,
+         coalesce(m.sort, n.sort, 99) as sort
   from members m left join ministries n on n.id = m.ministry_id
   where m.public;
 
@@ -229,5 +234,6 @@ grant select, insert, update, delete on all tables in schema public to authentic
 --   values ('you@andrew.cmu.edu', 'Your Name', 'Communications Minister', 'comms', 'admin');
 
 -- ---------- Next ----------
--- Then run the files in supabase/migrations/ in order (001_events_hub.sql: registration, check-in, feedback).
+-- Then run the files in supabase/migrations/ in order (001_events_hub.sql: registration, check-in, feedback;
+-- 002_guild_profile.sql: editable Guild profile, cabinet profiles, photo uploads).
 -- Re-run them after re-running this file, since this file resets all policies.

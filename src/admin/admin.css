@@ -390,6 +390,12 @@
 }
 
 /* ---------- Sign in ---------- */
+.a-btn.google {
+  @apply min-h-12 w-full justify-center gap-3 border-neutral-300 bg-white text-[15px] text-neutral-800 hover:bg-neutral-50;
+}
+.signin-or {
+  @apply flex items-center gap-3 text-xs font-semibold tracking-wider text-neutral-400 uppercase before:h-px before:flex-1 before:bg-neutral-200 after:h-px after:flex-1 after:bg-neutral-200;
+}
 .signin {
   @apply relative grid min-h-screen place-items-center overflow-hidden bg-paper p-4;
 }

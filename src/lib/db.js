@@ -42,7 +42,32 @@ export async function getPublicEvents(fromIso) {
 }
 
 export async function getCabinet() {
-  return check(await sb.from('public_cabinet').select('*').order('sort'))
+  return check(await sb.from('public_cabinet').select('*').order('sort').order('full_name'))
+}
+
+// The Guild's own details (name, term, contact, group photo), edited in /admin → Guild
+export async function getGuild() {
+  return check(await sb.from('guild_settings').select('*').eq('id', 1).maybeSingle())
+}
+
+export async function saveGuild(patch) {
+  return check(await sb.from('guild_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1).select().single())
+}
+
+// Shrinks a photo in the browser (long side at most `max` px, JPEG), uploads it to the public
+// "guild" bucket and returns its public link.
+export async function uploadImage(file, folder = 'misc', max = 1600) {
+  if (!file.type.startsWith('image/')) throw new Error('Choose an image file (JPEG, PNG or WebP).')
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bmp.width * scale)
+  canvas.height = Math.round(bmp.height * scale)
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.86))
+  const path = `${folder}/${crypto.randomUUID()}.jpg`
+  check(await sb.storage.from('guild').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }))
+  return sb.storage.from('guild').getPublicUrl(path).data.publicUrl
 }
 
 export async function getAnswers() {
@@ -75,10 +100,41 @@ export function onAuthChange(cb) {
   return () => data.subscription.unsubscribe()
 }
 
+// Supabase's sign-in errors, in plain words
+function authError(error) {
+  const m = error.message || ''
+  const wait = m.match(/after (\d+) seconds?/)
+  if (wait) return new Error(`A link was just sent. You can ask for another in ${wait[1]} seconds.`)
+  if (error.status === 429 || /rate limit/i.test(m))
+    return new Error('Too many sign-in emails were sent in the last hour. Use “Continue with Google” if you can, or try again later.')
+  if (/provider is not enabled/i.test(m)) return new Error('Google sign-in is not switched on yet. Use the email link for now.')
+  return new Error(m)
+}
+
 // Emails a sign-in link that brings the person back to the portal
 export async function signIn(email) {
   email = email.trim().toLowerCase()
-  check(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/admin` } }))
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/admin` } })
+  if (error) throw authError(error)
+}
+
+// Andrew accounts are Google accounts: signing in with Google sends no email, so it has no email limit.
+export async function signInWithGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${location.origin}/admin`, queryParams: { hd: 'andrew.cmu.edu', prompt: 'select_account' } },
+  })
+  if (error) throw authError(error)
+}
+
+// Which sign-in methods are switched on in Supabase (Authentication → Providers)
+export async function authProviders() {
+  try {
+    const r = await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: KEY } })
+    return (await r.json()).external || {}
+  } catch {
+    return {}
+  }
 }
 
 export async function signOut() {

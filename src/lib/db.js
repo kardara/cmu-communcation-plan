@@ -186,3 +186,16 @@ export async function sendFeedback(slug, { email, rating, would_return, liked, i
     })
   )
 }
+
+// ---------- Surveys ----------
+// A survey as students see it (open or closed). Team members can also preview drafts.
+export async function getSurveyBySlug(slug) {
+  const pub = check(await sb.rpc('public_survey', { p_slug: slug }))
+  if (pub) return pub
+  const { data } = await sb.from('surveys').select('*').eq('slug', slug).maybeSingle()
+  return data ? { ...data, preview: true } : null
+}
+
+export async function submitSurvey(slug, email, answers) {
+  return check(await sb.rpc('submit_survey', { p_slug: slug, p_email: email, p_answers: answers }))
+}

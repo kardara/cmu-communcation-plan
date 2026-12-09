@@ -235,5 +235,6 @@ grant select, insert, update, delete on all tables in schema public to authentic
 
 -- ---------- Next ----------
 -- Then run the files in supabase/migrations/ in order (001_events_hub.sql: registration, check-in, feedback;
--- 002_guild_profile.sql: editable Guild profile, cabinet profiles, photo uploads).
+-- 002_guild_profile.sql: editable Guild profile, cabinet profiles, photo uploads;
+-- 003_surveys.sql: anonymous student surveys, results and issues).
 -- Re-run them after re-running this file, since this file resets all policies.

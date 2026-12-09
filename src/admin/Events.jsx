@@ -1,10 +1,10 @@
 // Events: the Guild calendar, and for each event its registrations, door check-in, feedback and links
 import { useEffect, useMemo, useState } from 'react'
-import QRCode from 'qrcode'
 import Icon from '../Icon.jsx'
 import { PROGRAMS } from '../EventPage.jsx'
 import { getCheckinCode, insert, listWhere, newCheckinCode, remove, update } from '../lib/db.js'
 import { addDays, fmtDate, fmtTime, mondayOf, nextUpdateMonday, ymd } from '../lib/dates.js'
+import { downloadCsv, useQr } from './tools.js'
 import { CopyButton, Empty, Loading, Modal, Pill, RecordForm, useTable } from './ui.jsx'
 
 const STATUS = {
@@ -23,26 +23,6 @@ const QUESTION_TYPES = [
 
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
 const eventUrl = (e, page = '') => `${location.origin}/e/${e.slug}${page}`
-
-// Download rows as a CSV file (opens in Excel / Google Sheets)
-function downloadCsv(name, columns, rows) {
-  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const text = [columns.map(([, label]) => cell(label)).join(','), ...rows.map((r) => columns.map(([k]) => cell(typeof k === 'function' ? k(r) : r[k])).join(','))].join('\r\n')
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([`﻿${text}`], { type: 'text/csv;charset=utf-8' }))
-  a.download = `${name}.csv`
-  a.click()
-  URL.revokeObjectURL(a.href)
-}
-
-function useQr(text, size = 640) {
-  const [src, setSrc] = useState('')
-  useEffect(() => {
-    if (!text) return setSrc('')
-    QRCode.toDataURL(text, { width: size, margin: 1, color: { dark: '#231f20', light: '#ffffff' } }).then(setSrc)
-  }, [text, size])
-  return src
-}
 
 function Stat({ label, value, sub, tone = '' }) {
   return (

@@ -196,6 +196,12 @@ export async function getSurveyBySlug(slug) {
   return data ? { ...data, preview: true } : null
 }
 
-export async function submitSurvey(slug, email, answers) {
-  return check(await sb.rpc('submit_survey', { p_slug: slug, p_email: email, p_answers: answers }))
+// Sends answers. With the student's return code, later sends replace their earlier answers.
+export async function submitSurvey(slug, email, answers, token) {
+  return check(await sb.rpc('submit_survey', { p_slug: slug, p_email: email || '', p_answers: answers, p_token: token }))
+}
+
+// The answers saved under a return code (continuing on another device), or null
+export async function getMySurveyAnswers(slug, token) {
+  return check(await sb.rpc('my_survey_answers', { p_slug: slug, p_token: token }))
 }

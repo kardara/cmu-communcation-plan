@@ -38,6 +38,15 @@ export function minutesToAnswer(survey) {
 // A question with showIf { q, in: [...] } only appears when that earlier one-choice answer is one of the listed options
 export const isVisible = (question, answers) => !question.showIf?.q || (question.showIf.in || []).includes(answers?.[question.showIf.q])
 
+// A random return code: 16 characters without look-alikes (0/O, 1/I), shown as XXXX-XXXX-XXXX-XXXX
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+export function newReturnCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (b) => CODE_CHARS[b % 32]).join('')
+}
+export const formatCode = (c) => (c || '').match(/.{1,4}/g)?.join('-') || ''
+export const cleanCode = (c) => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+
 export const uid = () => crypto.randomUUID().slice(0, 8)
 
 // Every rating item of a survey, as { key, sectionId, sectionTitle, question, label, ministry_id }.
@@ -117,6 +126,7 @@ export function campusSurveyTemplate(term = '2026–2027') {
     title: `CMU-Africa Student Experience Survey ${term}`,
     intro:
       'The Student Guild wants to hear about your whole experience at CMU-Africa: classes, campus, food and the lounge, student life, services and the Guild itself. ' +
+      'Answer only what matters to you: every question is optional, you can send your answers at any point and come back later to add more. ' +
       'It is anonymous: no one, not even the Guild, can see who said what. ' +
       'We will share what we heard and what we are doing about it.',
     thank_you:
@@ -321,7 +331,6 @@ export function campusSurveyTemplate(term = '2026–2027') {
       section('Priorities', 'Help us decide where to start.', [
         q('multi', 'Which areas should the Guild focus on this semester? Choose up to 3.', {
           max: 3,
-          required: true,
           options: [
             'Teaching and courses',
             'Workload',
@@ -338,7 +347,7 @@ export function campusSurveyTemplate(term = '2026–2027') {
             'Communication',
           ],
         }),
-        q('long', 'If the Guild could fix one thing this semester, what should it be?', { required: true }),
+        q('long', 'If the Guild could fix one thing this semester, what should it be?'),
         q('long', 'Anything else you want to tell us?'),
       ]),
     ],

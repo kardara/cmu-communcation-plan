@@ -108,6 +108,7 @@ function Results({ survey, responses }) {
   }))
   const rated = items.filter((it) => it.s.n > 0)
   const ranked = [...rated].sort((a, b) => a.s.avg - b.s.avg)
+  const baseQs = survey.sections.flatMap((s) => s.questions).filter((q) => !q.showIf?.q).length // questions everyone sees
   const overall = rated.length ? rated.reduce((a, it) => a + it.s.avg, 0) / rated.length : null
 
   if (!responses.length)
@@ -169,7 +170,11 @@ function Results({ survey, responses }) {
       </div>
 
       <div className="stats">
-        <Stat label="Responses" value={shown.length} sub={filter ? `of ${responses.length} in total` : ''} />
+        <Stat
+          label="Responses"
+          value={shown.length}
+          sub={`${filter ? `of ${responses.length} in total · ` : ''}${shown.filter((r) => Object.keys(r.answers || {}).length >= baseQs * 0.8).length} answered most questions`}
+        />
         <Stat
           label="Overall score"
           value={overall == null ? '—' : `${overall.toFixed(1)} / 5`}

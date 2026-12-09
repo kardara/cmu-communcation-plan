@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Brand, Ribbon } from './Brand.jsx'
 import Icon from './Icon.jsx'
 import { fmtDate } from './lib/dates.js'
-import { getSurveyBySlug, submitSurvey } from './lib/db.js'
-import { NA, SCALES, isVisible, minutesToAnswer } from './surveys.js'
+import { getMySurveyAnswers, getSurveyBySlug, submitSurvey } from './lib/db.js'
+import { NA, SCALES, cleanCode, formatCode, isVisible, minutesToAnswer, newReturnCode } from './surveys.js'
 
 export function parseSurveyPath(pathname = location.pathname) {
   const m = pathname.match(/^\/s\/([a-z0-9-]+)$/)
@@ -184,6 +184,7 @@ export default function SurveyPage({ slug }) {
   const [survey, setSurvey] = useState(undefined)
   const [error, setError] = useState('')
   const store = `guild-survey:${slug}`
+  // Kept on this device: answers in progress, the return code and what was last sent
   const saved = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem(store)) || {}
@@ -192,11 +193,17 @@ export default function SurveyPage({ slug }) {
     }
   }, [store])
   const [answers, setAnswers] = useState(saved.answers || {})
-  const [step, setStep] = useState(-1) // -1: intro, sections..., last: send
+  const [code, setCode] = useState(saved.code || '')
+  const [sentJson, setSentJson] = useState(saved.sentJson || '') // the answers as last sent ('' = never sent)
+  const [step, setStep] = useState(-1) // -1: intro, 0…n-1: sections, n: email (first send only), 'done'
   const [missing, setMissing] = useState([])
   const [email, setEmail] = useState('')
-  const [state, setState] = useState(saved.done ? 'done' : 'idle')
+  const [busy, setBusy] = useState(false)
   const [sendError, setSendError] = useState('')
+  const [codeInput, setCodeInput] = useState('')
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [codeMsg, setCodeMsg] = useState('')
+  const [copied, setCopied] = useState(false)
   const top = useRef(null)
   const preview = survey?.preview || new URLSearchParams(location.search).has('preview')
 
@@ -212,14 +219,28 @@ export default function SurveyPage({ slug }) {
     if (survey) document.title = `${survey.title} · CMU-Africa Student Guild`
   }, [survey])
   useEffect(() => {
-    if (!preview && state !== 'done') localStorage.setItem(store, JSON.stringify({ answers }))
-  }, [answers, preview, state, store])
+    if (!preview) localStorage.setItem(store, JSON.stringify({ answers, code, sentJson }))
+  }, [answers, code, sentJson, preview, store])
 
   const sections = survey?.sections || []
   const total = sections.length
+  const shownQs = sections.flatMap((s) => s.questions).filter((q) => isVisible(q, answers))
+  const answeredCount = shownQs.filter((q) => isAnswered(q, answers[q.id])).length
+  const questionCount = shownQs.length
+  // only answers to questions the student can still see are sent
+  const payload = Object.fromEntries(Object.entries(answers).filter(([k]) => shownQs.some((q) => q.id === k && isAnswered(q, answers[k]))))
+  const sent = sentJson !== ''
+  const changed = JSON.stringify(payload) !== sentJson
+  const closed = survey && survey.status === 'closed'
+  const firstOpen = Math.max(
+    0,
+    sections.findIndex((s) => s.questions.some((q) => isVisible(q, answers) && !isAnswered(q, answers[q.id]))),
+  )
+
   const go = (n) => {
     setStep(n)
     setMissing([])
+    setSendError('')
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const next = () => {
@@ -231,39 +252,52 @@ export default function SurveyPage({ slug }) {
       document.getElementById(`q-${miss[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       return
     }
-    go(step + 1)
+    go(step + 1 === total && sent ? 'done-confirm' : step + 1)
   }
-  const send = async (e) => {
-    e.preventDefault()
+
+  const send = async (withEmail) => {
     if (preview) return
-    setState('sending')
+    if (!answeredCount) {
+      setSendError('Answer at least one question first.')
+      return
+    }
+    setBusy(true)
     setSendError('')
+    const c = code || newReturnCode()
     try {
-      // answers to follow-up questions the student no longer sees are left out
-      const visible = new Set(
-        sections
-          .flatMap((s) => s.questions)
-          .filter((q) => isVisible(q, answers))
-          .map((q) => q.id),
-      )
-      await submitSurvey(slug, email, Object.fromEntries(Object.entries(answers).filter(([k]) => visible.has(k))))
-      localStorage.setItem(store, JSON.stringify({ done: true }))
-      setState('done')
-      top.current?.scrollIntoView({ behavior: 'smooth' })
+      await submitSurvey(slug, withEmail ? email : '', payload, c)
+      setCode(c)
+      setSentJson(JSON.stringify(payload))
+      go('done')
     } catch (err) {
-      if (/already answered/i.test(err.message)) {
-        localStorage.setItem(store, JSON.stringify({ done: true }))
-        setState('done')
-        return
-      }
       setSendError(err.message)
-      setState('idle')
+      // their code is unknown here (e.g. cleared): ask for the email again
+      if (/return code was not found/i.test(err.message)) setSentJson('')
+    }
+    setBusy(false)
+  }
+  // "Send my answers": the first time we need the Andrew email; after that, the return code is enough
+  const sendNow = () => (sent ? send(false) : go(total))
+
+  const applyCode = async (e) => {
+    e.preventDefault()
+    setCodeMsg('')
+    const c = cleanCode(codeInput)
+    try {
+      const a = await getMySurveyAnswers(slug, c)
+      if (!a) return setCodeMsg('This code was not found. Check it and try again.')
+      setAnswers(a)
+      setCode(c)
+      setSentJson(JSON.stringify(a))
+      setCodeOpen(false)
+      go(0)
+    } catch (err) {
+      setCodeMsg(err.message)
     }
   }
-  const shownQs = sections.flatMap((s) => s.questions).filter((q) => isVisible(q, answers))
-  const answeredCount = shownQs.filter((q) => isAnswered(q, answers[q.id])).length
-  const questionCount = shownQs.length
-  const closed = survey && survey.status === 'closed'
+
+  const card = 'overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5'
+  const inSection = typeof step === 'number' && step >= 0 && step < total
 
   return (
     <div className="min-h-screen bg-paper">
@@ -273,18 +307,15 @@ export default function SurveyPage({ slug }) {
           <a href="/" className="rounded-md">
             <Brand />
           </a>
-          {survey && step >= 0 && step < total && state !== 'done' && (
+          {survey && inSection && (
             <span className="text-sm font-semibold text-neutral-500">
-              {step + 1} / {total}
+              {answeredCount} answered · {step + 1} / {total}
             </span>
           )}
         </div>
-        {survey && step >= 0 && state !== 'done' && (
+        {survey && inSection && (
           <div className="h-1 bg-neutral-100" aria-hidden="true">
-            <div
-              className="h-full bg-brand-600 transition-[width] duration-500"
-              style={{ width: `${(Math.min(step, total) / total) * 100}%` }}
-            />
+            <div className="h-full bg-brand-600 transition-[width] duration-500" style={{ width: `${((step + 1) / total) * 100}%` }} />
           </div>
         )}
       </header>
@@ -309,49 +340,125 @@ export default function SurveyPage({ slug }) {
           </div>
         )}
 
-        {survey && state === 'done' && (
-          <div className="overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5">
+        {/* ---------- Sent ---------- */}
+        {survey && (step === 'done' || step === 'done-confirm') && (
+          <div className={card}>
             <Ribbon />
-            <div className="p-8 md:p-12">
-              <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
-                <Icon name="check" size={28} />
-              </span>
-              <h1 className="mt-6 font-display text-4xl font-semibold">Thank you.</h1>
-              <p className="mt-4 max-w-prose text-lg leading-relaxed text-neutral-600">
-                {survey.thank_you || 'Your answers go straight to the Guild.'}
-              </p>
-              <a href="/" className="btn btn-outline mt-8">
+            <div className="grid gap-6 p-7 md:p-12">
+              {step === 'done' ? (
+                <div>
+                  <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                    <Icon name="check" size={28} />
+                  </span>
+                  <h1 className="mt-6 font-display text-4xl font-semibold">Thank you.</h1>
+                  <p className="mt-4 max-w-prose text-lg leading-relaxed text-neutral-600">
+                    {survey.thank_you || 'Your answers go straight to the Guild.'}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <h1 className="font-display text-4xl font-semibold">You reached the end.</h1>
+                  <p className="mt-3 text-lg text-neutral-600">
+                    {changed ? 'You have changes that are not sent yet.' : 'Everything is sent.'}
+                  </p>
+                </div>
+              )}
+
+              <div className="rounded-lg border border-neutral-200 bg-paper p-5">
+                <p className="font-semibold text-neutral-900">
+                  You answered {answeredCount} of {questionCount} questions.
+                </p>
+                <p className="mt-1 text-sm text-neutral-600">
+                  {answeredCount < questionCount
+                    ? 'Come back whenever you like to add more or change an answer, then send again.'
+                    : 'You can still change an answer and send again while the survey is open.'}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {step === 'done-confirm' && changed && (
+                    <button type="button" className="btn btn-red" onClick={() => send(false)} disabled={busy || preview}>
+                      {busy ? 'Sending…' : 'Send my changes'}
+                    </button>
+                  )}
+                  {!closed && (
+                    <button type="button" className="btn btn-outline" onClick={() => go(firstOpen)}>
+                      {answeredCount < questionCount ? 'Answer more questions' : 'Review my answers'} <Icon name="arrow" size={18} />
+                    </button>
+                  )}
+                </div>
+                {sendError && <p className="mt-3 text-sm font-semibold text-brand-700">{sendError}</p>}
+              </div>
+
+              {code && (
+                <div className="rounded-lg border border-dashed border-neutral-300 p-5">
+                  <p className="flex items-center gap-2 font-semibold text-neutral-900">
+                    <Icon name="lock" size={18} className="text-brand-600" /> Your return code
+                  </p>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    This device remembers it. To continue on another phone or laptop, keep this code. Only you have it, and it does not say
+                    who you are.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <code className="rounded-md bg-neutral-100 px-4 py-2 font-mono text-lg font-semibold tracking-wider text-neutral-900">
+                      {formatCode(code)}
+                    </code>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(formatCode(code))
+                        setCopied(true)
+                        setTimeout(() => setCopied(false), 1800)
+                      }}
+                    >
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <a href="/" className="justify-self-start text-sm font-semibold text-neutral-600 underline-offset-4 hover:underline">
                 Back to the Guild site
               </a>
             </div>
           </div>
         )}
 
-        {survey && state !== 'done' && step === -1 && (
-          <div className="overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5">
+        {/* ---------- Intro ---------- */}
+        {survey && step === -1 && (
+          <div className={card}>
             <Ribbon />
             <div className="p-7 md:p-12">
               <p className="eyebrow">Student Guild survey</p>
               <h1 className="mt-4 font-display text-4xl leading-tight font-semibold md:text-5xl">{survey.title}</h1>
+
+              {sent && !closed && (
+                <div className="mt-6 rounded-lg bg-emerald-50 p-5 text-emerald-900">
+                  <p className="font-semibold">Welcome back. Your answers are sent ({answeredCount} so far).</p>
+                  <p className="mt-1 text-sm">Add more or change any answer, then press “Send my answers” again.</p>
+                </div>
+              )}
+
               {survey.intro && (
                 <p className="mt-5 max-w-prose text-lg leading-relaxed whitespace-pre-line text-neutral-600">{survey.intro}</p>
               )}
               <ul className="mt-8 grid gap-3 text-[15px] text-neutral-700 sm:grid-cols-2">
                 <li className="flex items-center gap-3">
-                  <Icon name="clock" size={20} className="text-brand-600" /> About {minutesToAnswer(survey)} minutes · {total} short
+                  <Icon name="clock" size={20} className="text-brand-600" /> Up to {minutesToAnswer(survey)} minutes · {total} short
                   sections
+                </li>
+                <li className="flex items-center gap-3">
+                  <Icon name="check" size={20} className="text-brand-600" /> Every question is optional
                 </li>
                 <li className="flex items-center gap-3">
                   <Icon name="lock" size={20} className="text-brand-600" /> Anonymous
                 </li>
+                <li className="flex items-center gap-3">
+                  <Icon name="send" size={20} className="text-brand-600" /> Send anytime, come back to add more
+                </li>
                 {survey.closes_at && (
                   <li className="flex items-center gap-3">
                     <Icon name="calendar" size={20} className="text-brand-600" /> Open until{' '}
-                    {fmtDate(survey.closes_at, {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                    })}
+                    {fmtDate(survey.closes_at, { weekday: 'long', day: 'numeric', month: 'long' })}
                   </li>
                 )}
                 {survey.responses > 0 && (
@@ -367,10 +474,11 @@ export default function SurveyPage({ slug }) {
                   <Icon name="lock" size={18} className="text-brand-600" /> How we keep it anonymous
                 </h2>
                 <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-neutral-600">
-                  <li>· Your Andrew email is asked at the end only so each student answers once. It is never saved.</li>
+                  <li>· Your Andrew email is asked once, only so each student answers once. It is never saved.</li>
                   <li>
                     · We keep a scrambled code instead, stored apart from your answers, so no one can link the two. Not even Guild admins.
                   </li>
+                  <li>· To come back later you get a random return code. It is kept on your device and says nothing about who you are.</li>
                   <li>· Results by programme or year are only shown for groups of 5 or more.</li>
                 </ul>
               </div>
@@ -380,25 +488,60 @@ export default function SurveyPage({ slug }) {
                   This survey is closed. Thank you for your interest.
                 </p>
               ) : (
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <button type="button" className="btn btn-red" onClick={() => go(0)}>
-                    {answeredCount ? 'Continue where you left off' : 'Start the survey'} <Icon name="arrow" size={18} />
-                  </button>
-                  {answeredCount > 0 && <span className="text-sm text-neutral-500">Your answers so far are saved on this device.</span>}
-                </div>
+                <>
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <button type="button" className="btn btn-red" onClick={() => go(sent || answeredCount ? firstOpen : 0)}>
+                      {sent ? 'Add more answers' : answeredCount ? 'Continue where you left off' : 'Start the survey'}{' '}
+                      <Icon name="arrow" size={18} />
+                    </button>
+                    {!sent && answeredCount > 0 && (
+                      <span className="text-sm text-neutral-500">Your answers so far are saved on this device.</span>
+                    )}
+                  </div>
+                  {!sent && (
+                    <div className="mt-6 text-sm">
+                      {codeOpen ? (
+                        <form onSubmit={applyCode} className="flex flex-wrap items-end gap-3">
+                          <label className="grid gap-1.5">
+                            <span className="font-semibold text-neutral-700">Your return code</span>
+                            <input
+                              className="field w-64 font-mono uppercase"
+                              placeholder="XXXX-XXXX-XXXX-XXXX"
+                              value={codeInput}
+                              onChange={(e) => setCodeInput(e.target.value)}
+                              autoFocus
+                            />
+                          </label>
+                          <button className="btn btn-outline">Continue</button>
+                          {codeMsg && <p className="w-full font-semibold text-brand-700">{codeMsg}</p>}
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          className="font-semibold text-neutral-600 underline underline-offset-4"
+                          onClick={() => setCodeOpen(true)}
+                        >
+                          Already answered on another device? Use your return code
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
         )}
 
-        {survey && state !== 'done' && step >= 0 && step < total && (
-          <section className="overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5">
+        {/* ---------- A section ---------- */}
+        {survey && inSection && (
+          <section className={card}>
             <div className="p-7 md:p-10">
               <p className="eyebrow">
                 Section {step + 1} of {total}
               </p>
               <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">{sections[step].title}</h2>
               {sections[step].description && <p className="mt-2 text-neutral-600">{sections[step].description}</p>}
+              <p className="mt-2 text-sm text-neutral-500">Skip anything you prefer not to answer.</p>
               <div className="mt-8 grid gap-10">
                 {sections[step].questions
                   .filter((q) => isVisible(q, answers))
@@ -426,26 +569,51 @@ export default function SurveyPage({ slug }) {
                   })}
               </div>
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-7 py-5 md:px-10">
-              <button type="button" className="btn btn-outline" onClick={() => go(step - 1)}>
-                <Icon name="back" size={18} /> Back
-              </button>
-              <button type="button" className="btn btn-red" onClick={next}>
-                {step === total - 1 ? 'Finish' : 'Next'} <Icon name="arrow" size={18} />
-              </button>
+            <div className="grid gap-3 border-t border-neutral-100 bg-neutral-50/70 px-7 py-5 md:px-10">
+              {sendError && (
+                <p role="alert" className="rounded-md bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800">
+                  {sendError}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" className="btn btn-outline" onClick={() => go(step - 1)}>
+                  <Icon name="back" size={18} /> Back
+                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={sendNow}
+                    disabled={busy || preview || !answeredCount || (sent && !changed)}
+                    title={!answeredCount ? 'Answer at least one question first' : sent && !changed ? 'Everything is already sent' : ''}
+                  >
+                    {busy ? 'Sending…' : sent ? (changed ? 'Send my changes' : 'All sent') : 'Send my answers'}
+                  </button>
+                  <button type="button" className="btn btn-red" onClick={next}>
+                    {step === total - 1 ? 'Finish' : 'Next'} <Icon name="arrow" size={18} />
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
         )}
 
-        {survey && state !== 'done' && step === total && (
-          <section className="overflow-hidden rounded-xl border border-steel bg-white shadow-xl shadow-black/5">
+        {/* ---------- First send: Andrew email ---------- */}
+        {survey && step === total && (
+          <section className={card}>
             <Ribbon />
-            <form onSubmit={send} className="grid gap-6 p-7 md:p-10">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                send(true)
+              }}
+              className="grid gap-6 p-7 md:p-10"
+            >
               <div>
-                <p className="eyebrow">Last step</p>
+                <p className="eyebrow">Send</p>
                 <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">Send your answers</h2>
                 <p className="mt-2 text-neutral-600">
-                  You answered {answeredCount} of {questionCount} questions. You can go back to change anything.
+                  You answered {answeredCount} of {questionCount} questions. That is fine: you can come back later to add more.
                 </p>
               </div>
               <div>
@@ -463,7 +631,7 @@ export default function SurveyPage({ slug }) {
                   autoComplete="email"
                 />
                 <p className="mt-2 flex items-start gap-2 text-sm text-neutral-500">
-                  <Icon name="lock" size={16} className="mt-0.5" /> Only used to make sure each student answers once. It is never saved or
+                  <Icon name="lock" size={16} className="mt-0.5" /> Asked only this once, so each student answers once. It is never saved or
                   shown to anyone.
                 </p>
               </div>
@@ -474,10 +642,10 @@ export default function SurveyPage({ slug }) {
               )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button type="button" className="btn btn-outline" onClick={() => go(total - 1)}>
-                  <Icon name="back" size={18} /> Back
+                  <Icon name="back" size={18} /> Back to the questions
                 </button>
-                <button className="btn btn-red" disabled={state === 'sending' || preview}>
-                  {preview ? 'Preview: not sent' : state === 'sending' ? 'Sending…' : 'Send my answers'}
+                <button className="btn btn-red" disabled={busy || preview || !answeredCount}>
+                  {preview ? 'Preview: not sent' : busy ? 'Sending…' : 'Send my answers'}
                 </button>
               </div>
             </form>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { insert, remove, update } from '../lib/db.js'
-import { Loading, Modal, Pill, RecordForm, useTable } from './ui.jsx'
+import { Avatar, Loading, Modal, Pill, RecordForm, useTable } from './ui.jsx'
 
 const ROLES = [
   ['minister', 'Minister: own ministry’s items, suggestions and events'],
@@ -93,8 +93,13 @@ export default function Team({ ctx }) {
             {sorted.map((m) => (
               <tr key={m.email} onClick={isAdmin ? () => setEditing({ type: 'member', row: m }) : undefined} className={isAdmin ? '' : 'static'}>
                 <td>
-                  <strong>{m.full_name}</strong>
-                  <div className="muted">{m.title}</div>
+                  <div className="a-person">
+                    <Avatar member={m} />
+                    <div>
+                      <strong>{m.full_name}</strong>
+                      <div className="muted">{m.title}</div>
+                    </div>
+                  </div>
                 </td>
                 <td>{mName(m.ministry_id)}</td>
                 <td>

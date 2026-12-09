@@ -846,3 +846,22 @@
     min-width: 0;
   }
 }
+
+/* Member photos */
+.a-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  font-weight: 800;
+  color: #fff;
+  background: #a6192e;
+}
+
+.a-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

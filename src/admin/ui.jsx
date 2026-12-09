@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { GUILD_CABINET } from '../config.js'
 import { list } from '../lib/db.js'
 import { fromLocalInput, toLocalInput } from '../lib/dates.js'
 
@@ -172,5 +173,25 @@ export function CopyButton({ text, label = 'Copy' }) {
     >
       {done ? 'Copied ✓' : label}
     </button>
+  )
+}
+
+// A member's photo: the one saved in Team, else the official cabinet photo, else initials
+export function Avatar({ member, size = 36 }) {
+  const email = (member?.email || '').toLowerCase()
+  const src = member?.photo_url || GUILD_CABINET.find((c) => c.email === email)?.photo
+  const initials = (member?.full_name || email || '?')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+  return src ? (
+    <img className="a-avatar" src={src} alt="" style={{ width: size, height: size }} />
+  ) : (
+    <span className="a-avatar" style={{ width: size, height: size, fontSize: size * 0.38 }}>
+      {initials}
+    </span>
   )
 }

@@ -9,6 +9,7 @@ import Magazine from './Magazine.jsx'
 import Calendar from './Calendar.jsx'
 import Team from './Team.jsx'
 import './admin.css'
+import { Avatar } from './ui.jsx'
 
 // Sidebar pages; comms: true means only admin and comms roles see it
 const PAGES = [
@@ -97,7 +98,7 @@ function DemoPicker({ onPick }) {
         <button type="button" className="a-btn" onClick={() => onPick('writer@andrew.cmu.edu')}>
           Comms volunteer
         </button>
-        <button type="button" className="a-btn" onClick={() => onPick('social@andrew.cmu.edu')}>
+        <button type="button" className="a-btn" onClick={() => onPick('iizanyib@andrew.cmu.edu')}>
           Social Affairs minister
         </button>
       </div>
@@ -160,6 +161,7 @@ export default function Admin() {
           ))}
         </nav>
         <div className="side-me">
+          <Avatar member={me} size={48} />
           <strong>{me.full_name}</strong>
           <span>
             {ctx.mName(me.ministry_id)} · {ROLE_LABEL[me.role]}

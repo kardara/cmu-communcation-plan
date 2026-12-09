@@ -1,13 +1,25 @@
-# Vote Abdoulaz · Communications Minister · CMU-Africa
+# CMU-Africa Student Guild · Communications
 
-Campaign site for **Abdoulaye Zakaria Djerou**, candidate for Communications Minister,
-CMU-Africa Student Guild Elections 2026. Vote: **14 November 2026**.
+The Guild's public site and the **Guild portal** that ministers use to run it.
 
-- Live countdown to voting day, "Remind me to vote" (calendar reminders), the vision, three commitments, weekly rhythm, Student Spotlight, "where to go" guide
-- **Post to status**: 1080×1920 image showing the days left to vote, for WhatsApp / Instagram status
-- Link preview card for WhatsApp / LinkedIn
+**Public site** (`/`): this week's events, the weekly rhythm, Student Spotlight, The Plaid Monthly,
+the Student Guide and "who handles what", **Ask the Guild** (suggestion box) with "You asked, we answered",
+and **Your Guild** (the cabinet).
 
-The full campaign plan is in [PLAN.md](PLAN.md).
+**Guild portal** (`/admin`): every minister signs in with their Andrew email.
+
+| Page | Who | What |
+|---|---|---|
+| Overview | everyone | items due for Monday, the Friday 5 PM countdown, suggestions waiting and late, next 7 days |
+| Monday update | everyone submits; comms reviews | the Friday 5 PM inbox; approve items and copy the ready-made "This Week at CMU-Africa" post |
+| Suggestions | the routed ministry + comms | route, reply, the 48-hour timer, email the reply, publish to "You asked, we answered" |
+| Calendar | own ministry; comms all | Guild events, public or Guild-only; send an event to the Monday update in one click |
+| Spotlights | comms | board from candidate to published, with consent before publishing and fair-coverage counts |
+| Magazine | comms | each issue through the monthly cycle, and every story with its owner and stage |
+| Team | everyone views; admins edit | members and their access, and the ministries' "who handles what" lines |
+
+Roles: **admin** (President, Communications Minister) · **comms** (Communications team) · **minister**.
+The rules are enforced by the database (row level security), not only by the screens.
 
 ## Run locally
 
@@ -16,15 +28,31 @@ npm install
 npm run dev
 ```
 
-## Student Spotlight form
+Without Supabase keys the portal runs in **demo mode**: sample data, stored only in your browser, with
+one-click sign-in as each role. Use "Reset demo data" in the sidebar to start over.
 
-`scripts/create-spotlight-form.gs` creates the Google Form and its response sheet:
-open https://script.google.com, paste the file, run `createSpotlightForm`, and copy the form link
-from the log into `SPOTLIGHT_FORM_URL` in `src/config.js`. Until then, "Get featured" opens an email.
+## Connect the database (Supabase, free)
 
-For project recordings, create a Google Calendar appointment schedule and paste its link into `BOOKING_URL`.
-Any button whose link is still empty shows "Coming soon" when clicked.
+1. Create a project on [supabase.com](https://supabase.com).
+2. **SQL Editor:** paste `supabase/schema.sql` and run it. Then run the "First admin" line at the
+   bottom with your own email, to make yourself admin.
+3. **Authentication → URL Configuration:** set the Site URL to the live site, and add
+   `https://<your-site>/admin` (and `http://localhost:5173/admin`) to the redirect URLs.
+4. **Project settings → API:** copy the URL and the anon public key into `.env.local`
+   (see `.env.example`) and into Vercel → Settings → Environment Variables. Redeploy.
+5. Sign in at `/admin`, open **Team**, and add each minister with their Andrew email and ministry.
+
+Supabase's built-in email is limited to a few sign-in emails an hour. For the whole cabinet, add an
+SMTP sender under Authentication → Emails.
+
+## Links and settings
+
+Everything you may need to change is in `src/config.js`: the spotlight form, booking link, magazine
+submission link, Student Guide, the Guild's channels and the Communications email. Any link left empty
+shows "Coming soon".
+
+`scripts/create-spotlight-form.gs` creates the Student Spotlight Google Form and its response sheet.
 
 ## Deploy
 
-Import the repo on [vercel.com/new](https://vercel.com/new) and keep the defaults.
+Vercel, with the defaults. `vercel.json` sends `/admin` to the app.

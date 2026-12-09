@@ -1,35 +1,21 @@
 import { useEffect, useState } from 'react'
 import {
   BOOKING_URL,
-  CANDIDATE,
+  CHANNELS,
+  COMMS_EMAIL,
   GUIDE_URL,
   MAGAZINE_NAME,
   MAGAZINE_SUBMIT_URL,
+  MINISTER,
   SPOTLIGHT_FORM_URL,
-  VOTE_START,
-  daysToVote,
 } from './config.js'
-import { downloadIcs, googleCalendarUrl } from './calendar.js'
-import { shareStatusImage } from './statusImage.js'
-
-const COMMITMENTS = [
-  {
-    title: 'Weekly Guild updates',
-    text: 'Every Monday, one clear post with the week’s events, deadlines and Guild decisions. Same day, same format, on every channel.',
-  },
-  {
-    title: 'Student stories',
-    text: 'A Student of the Week every Saturday, a project showcase every Sunday, and a monthly student magazine about the people and ideas on our campus.',
-  },
-  {
-    title: 'Every voice heard',
-    text: 'One Student Guide with every process, contact and form: how to book a room, who to ask for what, and suggestions answered every month.',
-  },
-]
+import { getAnswers, getCabinet, getCurrentIssue, getMinistries, getPublicEvents, sendSuggestion } from './lib/db.js'
+import { fmtDate, fmtTime } from './lib/dates.js'
+import { MINISTRIES } from './lib/demoData.js'
 
 const WEEK = [
-  ['Monday', 'Weekly update'],
-  ['Thursday', 'Reminders'],
+  ['Monday', 'This Week at CMU-Africa'],
+  ['Thursday', 'Reminders & last calls'],
   ['Saturday', 'Student of the Week'],
   ['Sunday', 'Project Showcase'],
 ]
@@ -50,13 +36,6 @@ const MAGAZINE_INSIDE = [
   ['Voices', 'Opinions, culture and creative work from any student.'],
 ]
 
-const MAGAZINE_STEPS = [
-  ['1st to 10th', 'Open call', 'Anyone can pitch a story, photo or idea.'],
-  ['11th to 20th', 'Edit & design', 'A small volunteer team writes, edits and lays it out.'],
-  ['Last Friday', 'Published', 'Online and as a PDF, shared on every channel.'],
-]
-
-// Real questions students ask, grouped the way the Student Guide will answer them
 const GUIDE = [
   ['Spaces', 'How do I book a conference or meeting room?'],
   ['Tech', 'Who helps with my Andrew account, Wi-Fi or laptop?'],
@@ -66,13 +45,12 @@ const GUIDE = [
   ['Guild', 'Which minister handles my concern, and how do I reach them?'],
 ]
 
-const DIRECTORY = [
-  ['Courses, research and academic concerns', 'Academic Affairs & Research'],
-  ['Events, clubs and campus life', 'Social Affairs'],
-  ['Funding for student initiatives', 'Finance'],
-  ['Wellbeing, sports and safety', 'Sports & Wellness'],
-  ['Exchanges and international opportunities', 'International Affairs'],
-  ['Announcements, the magazine and getting featured', 'Communications'],
+const NAV = [
+  ['this-week', 'This week'],
+  ['spotlight', 'Spotlight'],
+  ['magazine', 'Magazine'],
+  ['guide', 'Student Guide'],
+  ['guild', 'Your Guild'],
 ]
 
 // A link button; when its URL isn't set yet, clicking shows "Coming soon" instead
@@ -98,23 +76,15 @@ function LinkButton({ href, className, children }) {
       </button>
       {soon && (
         <p className="toast" role="status">
-          Coming soon. Check back after the launch!
+          Coming soon. Check back shortly!
         </p>
       )}
     </>
   )
 }
 
-const NAV = [
-  ['vision', 'Vision'],
-  ['commitments', 'Commitments'],
-  ['spotlight', 'Spotlight'],
-  ['magazine', 'Magazine'],
-  ['guide', 'Student Guide'],
-]
-
-// Sticky nav: section links (current one highlighted), a vote button, and a menu on phones
-function Nav({ voting }) {
+// Sticky nav: section links (current one highlighted), an "Ask the Guild" button, and a menu on phones
+function Nav() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
 
@@ -123,7 +93,7 @@ function Nav({ voting }) {
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' }
     )
-    ;[...NAV.map(([id]) => id), 'vote'].forEach((id) => {
+    ;[...NAV.map(([id]) => id), 'ask'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     })
@@ -135,8 +105,8 @@ function Nav({ voting }) {
   return (
     <header className={`nav ${open ? 'is-open' : ''}`}>
       <a className="nav-brand" href="#top" onClick={close}>
-        <span className="wm">Carnegie Mellon University Africa</span>
-        <span className="nav-sub">Student Guild Elections 2026</span>
+        <span className="wm">CMU-Africa Student Guild</span>
+        <span className="nav-sub">Communications</span>
       </a>
       <nav className="nav-links" aria-label="Sections">
         {NAV.map(([id, label]) => (
@@ -145,8 +115,8 @@ function Nav({ voting }) {
           </a>
         ))}
       </nav>
-      <a className="nav-vote" href="#vote" onClick={close}>
-        {voting ? 'Vote today' : 'Vote · Sat 14 Nov'}
+      <a className="nav-vote" href="#ask" onClick={close}>
+        Ask the Guild
       </a>
       <button type="button" className="nav-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
@@ -156,176 +126,248 @@ function Nav({ voting }) {
   )
 }
 
-function Tick() {
-  return (
-    <svg className="tick" viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="2" y="2" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="3" />
-      <path d="M10 21l7 7 14-16" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function Ballot({ big = false }) {
-  return (
-    <div className={`ballot ${big ? 'ballot-big' : ''}`}>
-      <p className="ballot-head">
-        <span>Ballot</span>
-        <span>{CANDIDATE.role}</span>
-      </p>
-      <div className="ballot-row">
-        <Tick />
-        <div>
-          <strong>{CANDIDATE.name}</strong>
-          <em>{CANDIDATE.tagline}</em>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// "Remind me to vote": Google Calendar link or a calendar file with two reminders
-function RemindMe({ light = false }) {
-  const [open, setOpen] = useState(false)
+// Loads data once; keeps the fallback if the request fails
+function useData(fn, fallback) {
+  const [data, setData] = useState(fallback)
   useEffect(() => {
-    if (!open) return
-    const close = (e) => !e.target.closest('.remind') && setOpen(false)
-    document.addEventListener('click', close)
-    return () => document.removeEventListener('click', close)
-  }, [open])
-
-  return (
-    <div className={`remind ${light ? 'remind-light' : ''}`}>
-      <button type="button" className="btn btn-line" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Remind me to vote
-      </button>
-      {open && (
-        <div className="remind-menu" role="menu">
-          <p>We’ll remind you the evening before and on voting morning.</p>
-          <a role="menuitem" href={googleCalendarUrl()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            Google Calendar
-          </a>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              downloadIcs()
-              setOpen(false)
-            }}
-          >
-            Apple / Outlook calendar
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function useNow() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
+    let live = true
+    fn()
+      .then((d) => live && setData(d))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
   }, [])
-  return now
+  return data
 }
 
-function timeLeft(now) {
-  const diff = Math.max(0, VOTE_START - now)
-  return [
-    [Math.floor(diff / 86400000), 'Days'],
-    [Math.floor((diff / 3600000) % 24), 'Hours'],
-    [Math.floor((diff / 60000) % 60), 'Minutes'],
-    [Math.floor((diff / 1000) % 60), 'Seconds'],
-  ]
+function ThisWeek() {
+  const events = useData(() => getPublicEvents(new Date(Date.now() - 3600000).toISOString()), null)
+  const upcoming = (events || []).slice(0, 6)
+
+  return (
+    <section id="this-week" className="wrap section">
+      <p className="label">This week at CMU-Africa</p>
+      <h2>What’s coming up</h2>
+      {events && upcoming.length === 0 && (
+        <p className="body">Nothing posted yet. The next update comes out on Monday morning.</p>
+      )}
+      <ul className="events">
+        {upcoming.map((e) => (
+          <li key={e.id}>
+            <div className="event-date">
+              <span>{fmtDate(e.starts_at, { weekday: 'short' })}</span>
+              <strong>{fmtDate(e.starts_at, { day: 'numeric' })}</strong>
+              <span>{fmtDate(e.starts_at, { month: 'short' })}</span>
+            </div>
+            <div>
+              <h3>{e.title}</h3>
+              <p className="event-meta">
+                {fmtTime(e.starts_at)}
+                {e.location && ` · ${e.location}`}
+              </p>
+              {e.description && <p className="event-desc">{e.description}</p>}
+              {e.link && (
+                <a className="event-link" href={e.link} target="_blank" rel="noreferrer">
+                  Details →
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
-export default function App() {
-  const now = useNow()
-  const voting = now >= VOTE_START
-  const [making, setMaking] = useState(false)
+function AskTheGuild({ ministries }) {
+  const answers = useData(getAnswers, [])
+  const [form, setForm] = useState({ message: '', ministry_id: 'comms', name: '', email: '' })
+  const [state, setState] = useState('idle') // idle | sending | sent | error
+  const [error, setError] = useState('')
+  const name = (id) => ministries.find((m) => m.id === id)?.name || ''
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  const postToStatus = async () => {
-    setMaking(true)
+  const submit = async (e) => {
+    e.preventDefault()
+    setState('sending')
     try {
-      await shareStatusImage(daysToVote())
-    } finally {
-      setMaking(false)
+      await sendSuggestion({ ...form, message: form.message.trim() })
+      setState('sent')
+      setForm({ message: '', ministry_id: 'comms', name: '', email: '' })
+    } catch (err) {
+      setError(err.message)
+      setState('error')
     }
   }
 
   return (
+    <section id="ask" className="ask">
+      <div className="wrap section ask-grid">
+        <div>
+          <p className="label">Suggestion box</p>
+          <h2>Ask the Guild. We answer.</h2>
+          <p className="body">
+            A question, an idea or a concern: send it here and it goes straight to the right minister. You’ll hear back
+            within 48 hours on weekdays. Your name is optional.
+          </p>
+
+          {state === 'sent' ? (
+            <div className="sent" role="status">
+              <strong>Thank you. It’s with the Guild.</strong>
+              <p>If you left an email, the reply comes there. Good questions are answered publicly below, without names.</p>
+              <button type="button" className="btn btn-line" onClick={() => setState('idle')}>
+                Send another
+              </button>
+            </div>
+          ) : (
+            <form className="ask-form" onSubmit={submit}>
+              <label>
+                Your message
+                <textarea required minLength={3} maxLength={2000} rows={5} value={form.message} onChange={set('message')} />
+              </label>
+              <label>
+                Who is it for?
+                <select value={form.ministry_id} onChange={set('ministry_id')}>
+                  {ministries.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.id === 'comms' ? 'Not sure / Communications' : m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="two">
+                <label>
+                  Name <small>(optional)</small>
+                  <input value={form.name} onChange={set('name')} />
+                </label>
+                <label>
+                  Email for a reply <small>(optional)</small>
+                  <input type="email" value={form.email} onChange={set('email')} />
+                </label>
+              </div>
+              {state === 'error' && <p className="form-error">Couldn’t send: {error}</p>}
+              <button className="btn btn-red" disabled={state === 'sending'}>
+                {state === 'sending' ? 'Sending…' : 'Send to the Guild'}
+              </button>
+            </form>
+          )}
+        </div>
+
+        <div>
+          <p className="mag-sub">You asked, we answered</p>
+          {answers.length === 0 ? (
+            <p className="muted">Answers to students’ questions will appear here.</p>
+          ) : (
+            <ul className="answers">
+              {answers.map((a) => (
+                <li key={a.id}>
+                  <p className="q">“{a.message}”</p>
+                  <p className="a">{a.reply}</p>
+                  <span>
+                    {name(a.ministry_id)} · {fmtDate(a.answered_at, { day: 'numeric', month: 'short' })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const initials = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+
+function Cabinet({ ministries }) {
+  const cabinet = useData(getCabinet, [])
+  const name = (id) => ministries.find((m) => m.id === id)?.name || ''
+  if (cabinet.length === 0) return null
+
+  return (
+    <section id="guild" className="wrap section">
+      <p className="label">Your Guild 2026–27</p>
+      <h2>The people who represent you</h2>
+      <ul className="cabinet">
+        {cabinet.map((m) => (
+          <li key={m.full_name + m.title}>
+            {m.photo_url ? (
+              <img src={m.photo_url} alt="" loading="lazy" />
+            ) : (
+              <span className="avatar">{initials(m.full_name)}</span>
+            )}
+            <strong>{m.full_name}</strong>
+            <span>{m.title || name(m.ministry_id)}</span>
+            {m.bio && <p>{m.bio}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const ministries = useData(getMinistries, MINISTRIES)
+  const issue = useData(getCurrentIssue, null)
+  const channels = CHANNELS.filter(([, url]) => url)
+
+  return (
     <>
-      <Nav voting={voting} />
+      <Nav />
 
       <section id="top" className="hero">
         <div className="hero-copy">
-          <p className="label">Candidate for {CANDIDATE.role}</p>
+          <p className="label">CMU-Africa Student Guild · Communications</p>
           <h1>
             <span>Clear.</span>
             <span>Consistent.</span>
             <span className="red">Connected.</span>
           </h1>
           <p className="hero-lead">
-            Vote <strong>{CANDIDATE.name}</strong> for {CANDIDATE.role}: a Guild that speaks to every student, every week.
+            Everything happening at the Guild in one place: this week’s events, the people and projects on our campus,
+            and answers to your questions.
           </p>
-
-          <div className="counter" aria-live="polite">
-            <p className="counter-title">{voting ? 'Voting day is here' : 'Countdown to voting day'}</p>
-            {voting ? (
-              <p className="counter-open">Voting is open today</p>
-            ) : (
-              <div className="counter-units">
-                {timeLeft(now).map(([value, label]) => (
-                  <div key={label}>
-                    <span>{String(value).padStart(2, '0')}</span>
-                    <small>{label}</small>
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="counter-note">CMU-Africa Student Guild elections open on Saturday 14 November</p>
-          </div>
-
           <div className="actions">
-            <RemindMe />
-            <button type="button" className="btn btn-line" onClick={postToStatus} disabled={making}>
-              {making ? 'Preparing…' : 'Post to status'}
-            </button>
+            <a className="btn btn-red" href="#this-week">
+              This week
+            </a>
+            <a className="btn btn-line" href="#ask">
+              Ask the Guild
+            </a>
           </div>
         </div>
 
         <div className="hero-visual">
           <div className="arch">
-            <img src="/candidate.jpg" alt={CANDIDATE.name} />
+            <img src="/candidate.jpg" alt={MINISTER.name} />
           </div>
-          <Ballot />
+          <div className="ballot">
+            <p className="ballot-head">
+              <span>Your minister</span>
+              <span>{MINISTER.role}</span>
+            </p>
+            <div className="ballot-row">
+              <div>
+                <strong>{MINISTER.name}</strong>
+                <em>Messages answered within 48 hours</em>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="vision" className="vision wrap">
-        <p className="label">The vision</p>
-        <blockquote>
-          Information at CMU-Africa shouldn’t be scattered, late or hard to find. I want a Guild that communicates like a
-          promise: <span className="red">on time, in one place, for every student.</span>
-        </blockquote>
-      </section>
-
-      <section id="commitments" className="wrap section">
-        <p className="label">Three commitments</p>
-        <div className="commitments">
-          {COMMITMENTS.map((c, i) => (
-            <article key={c.title}>
-              <span className="big-num">{i + 1}</span>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <ThisWeek />
 
       <section className="rhythm">
         <div className="wrap">
-          <p className="label light">Every week, you’ll know when to look</p>
+          <p className="label light">Every week, you know when to look</p>
           <ol>
             {WEEK.map(([day, what]) => (
               <li key={day}>
@@ -371,22 +413,27 @@ export default function App() {
         <div className="wrap section">
           <div className="mag-head">
             <div>
-              <p className="label">New · Monthly student magazine</p>
+              <p className="label">Monthly student magazine</p>
               <h2>{MAGAZINE_NAME}</h2>
               <p className="body">
                 One magazine a month, made by students for students: the stories, projects and people behind
-                CMU-Africa, in one beautiful read.
+                CMU-Africa. Pitch a story between the 1st and the 10th; each issue comes out on the last Friday.
               </p>
               <div className="actions">
-                <LinkButton className="btn btn-red" href={MAGAZINE_SUBMIT_URL}>
+                {issue?.pdf_url && (
+                  <a className="btn btn-red" href={issue.pdf_url} target="_blank" rel="noreferrer">
+                    Read Issue {String(issue.number).padStart(2, '0')}
+                  </a>
+                )}
+                <LinkButton className={`btn ${issue?.pdf_url ? 'btn-line' : 'btn-red'}`} href={MAGAZINE_SUBMIT_URL}>
                   Write for the magazine
                 </LinkButton>
               </div>
             </div>
             <div className="mag-cover" aria-hidden="true">
               <span className="mag-cover-name">{MAGAZINE_NAME}</span>
-              <span className="mag-cover-issue">Issue 01</span>
-              <span className="mag-cover-title">Every student has a story.</span>
+              <span className="mag-cover-issue">Issue {String(issue?.number || 1).padStart(2, '0')}</span>
+              <span className="mag-cover-title">{issue?.title || 'Every student has a story.'}</span>
             </div>
           </div>
 
@@ -401,18 +448,6 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <p className="mag-sub">How each issue comes together</p>
-              <ol className="mag-steps">
-                {MAGAZINE_STEPS.map(([when, title, text]) => (
-                  <li key={title}>
-                    <span>{when}</span>
-                    <strong>{title}</strong>
-                    <p>{text}</p>
-                  </li>
-                ))}
-              </ol>
             </div>
           </div>
         </div>
@@ -446,31 +481,34 @@ export default function App() {
           <div>
             <p className="mag-sub">Who handles what in the Guild</p>
             <ul className="dir">
-              {DIRECTORY.map(([need, who]) => (
-                <li key={need}>
-                  <span>{need}</span>
-                  <strong>{who}</strong>
-                </li>
-              ))}
+              {ministries
+                .filter((m) => m.id !== 'president')
+                .map((m) => (
+                  <li key={m.id}>
+                    <span>{m.handles}</span>
+                    <strong>{m.name}</strong>
+                  </li>
+                ))}
             </ul>
           </div>
         </div>
       </section>
 
-      <section id="vote" className="final">
-        <div className="final-inner">
-          <p className="final-kicker">Saturday 14 November</p>
-          <h2>Tick the box for clear communication.</h2>
-          <Ballot big />
-          <div className="final-actions">
-            <RemindMe light />
-          </div>
-          <p className="final-tag">{CANDIDATE.hashtag}</p>
-        </div>
-      </section>
+      <AskTheGuild ministries={ministries} />
+
+      <Cabinet ministries={ministries} />
 
       <footer className="foot">
-        {CANDIDATE.name} · Candidate for {CANDIDATE.role} · CMU-Africa Student Guild Elections 2026
+        <div className="foot-row">
+          <span>CMU-Africa Student Guild · Ministry of Communications</span>
+          {channels.map(([label, url]) => (
+            <a key={label} href={url} target="_blank" rel="noreferrer">
+              {label}
+            </a>
+          ))}
+          {COMMS_EMAIL && <a href={`mailto:${COMMS_EMAIL}`}>{COMMS_EMAIL}</a>}
+          <a href="/admin">Guild members: sign in</a>
+        </div>
       </footer>
     </>
   )

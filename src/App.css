@@ -285,71 +285,6 @@ section[id] {
   color: var(--ink);
 }
 
-.counter {
-  margin-top: 36px;
-}
-
-.counter-title {
-  margin-bottom: 14px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.counter-units {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vw, 20px);
-  max-width: 480px;
-}
-
-.counter-units div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 3px solid var(--ink);
-}
-
-.counter-units div:first-child {
-  border-top-color: var(--red);
-}
-
-.counter-units span {
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.counter-units div:first-child span {
-  color: var(--red);
-}
-
-.counter-units small {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.counter-open {
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 800;
-  color: var(--red);
-}
-
-.counter-note {
-  margin-top: 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -458,82 +393,6 @@ section[id] {
   }
 }
 
-/* ---------- Remind me ---------- */
-.remind {
-  position: relative;
-}
-
-.remind > .btn {
-  color: #fff;
-  background: var(--ink);
-  border-color: var(--ink);
-}
-
-.remind > .btn:hover {
-  background: var(--red);
-  border-color: var(--red);
-}
-
-.remind-menu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 280px;
-  padding: 14px;
-  text-align: left;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
-}
-
-.remind-menu p {
-  margin-bottom: 10px;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-.remind-menu a,
-.remind-menu button {
-  display: block;
-  width: 100%;
-  padding: 12px 0;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-align: left;
-  text-decoration: none;
-  color: var(--ink);
-  background: none;
-  border: none;
-  border-top: 1px solid var(--line);
-  cursor: pointer;
-}
-
-.remind-menu a:hover,
-.remind-menu button:hover {
-  color: var(--red);
-}
-
-.remind-light > .btn {
-  color: var(--ink);
-  background: #fff;
-  border-color: #fff;
-}
-
-.final-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 28px;
-}
-
-.final-actions .remind-menu {
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 /* ---------- Ballot ---------- */
 .ballot {
   background: #fff;
@@ -561,13 +420,6 @@ section[id] {
   padding: 16px;
 }
 
-.tick {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  color: var(--red);
-}
-
 .ballot strong {
   display: block;
   font-size: 1.05rem;
@@ -579,81 +431,6 @@ section[id] {
   font-family: var(--serif);
   font-size: 0.95rem;
   color: var(--red);
-}
-
-.ballot-big {
-  width: min(100%, 560px);
-  margin: 36px auto 0;
-  text-align: left;
-}
-
-.ballot-big .ballot-head {
-  font-size: 0.72rem;
-  padding: 12px 20px;
-}
-
-.ballot-big .ballot-row {
-  gap: 20px;
-  padding: 24px 20px;
-}
-
-.ballot-big .tick {
-  width: 56px;
-  height: 56px;
-}
-
-.ballot-big strong {
-  font-size: 1.5rem;
-}
-
-.ballot-big em {
-  font-size: 1.15rem;
-}
-
-/* ---------- Vision ---------- */
-.vision {
-  padding-top: clamp(80px, 10vw, 136px);
-  padding-bottom: clamp(40px, 5vw, 64px);
-}
-
-.vision blockquote {
-  margin-top: 20px;
-  max-width: 940px;
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-/* ---------- Commitments ---------- */
-.commitments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(32px, 5vw, 64px);
-  margin-top: 40px;
-}
-
-.big-num {
-  display: block;
-  font-size: 4.2rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: var(--red);
-}
-
-.commitments h3 {
-  margin-top: 18px;
-  padding-top: 18px;
-  font-size: 1.35rem;
-  font-weight: 800;
-  border-top: 2px solid var(--ink);
-}
-
-.commitments p {
-  margin-top: 10px;
-  line-height: 1.7;
-  color: var(--ink-soft);
 }
 
 /* ---------- Weekly rhythm ---------- */
@@ -903,45 +680,6 @@ section[id] {
   font-size: 0.95rem;
 }
 
-/* ---------- Final call ---------- */
-.final {
-  padding: clamp(72px, 9vw, 120px) var(--gutter);
-  color: #fff;
-  text-align: center;
-  background: var(--tartan);
-}
-
-.final-inner {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: clamp(36px, 5vw, 56px) clamp(20px, 4vw, 48px);
-  background: rgba(13, 19, 36, 0.86);
-}
-
-.final-kicker {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #ff6b81;
-}
-
-.final h2 {
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 560px;
-}
-
-.final .ballot {
-  color: var(--ink);
-}
-
-.final-tag {
-  margin-top: 28px;
-  font-size: 1.4rem;
-  font-weight: 800;
-}
-
 .foot {
   padding: 22px var(--gutter);
   font-size: 0.78rem;
@@ -1003,7 +741,6 @@ section[id] {
     grid-row: 1;
     padding: 40px 24px;
   }
-  .commitments,
   .spot,
   .mag-head,
   .mag-grid,
@@ -1043,12 +780,7 @@ section[id] {
     width: 100%;
     max-width: 320px;
   }
-  .actions > .remind {
-    flex: 1;
-  }
-  .actions .remind > .btn {
-    width: 100%;
-  }
+
   .actions .btn {
     flex: 1;
     padding-left: 12px;
@@ -1064,15 +796,265 @@ section[id] {
   .dir strong {
     text-align: left;
   }
-  .final {
-    padding-left: 16px;
-    padding-right: 16px;
+
+}
+
+/* ---------- This week (events) ---------- */
+.events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.events li {
+  display: flex;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
+}
+
+.event-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.event-date strong {
+  font-size: 1.9rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.events h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.event-meta {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.event-desc {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.event-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Ask the Guild ---------- */
+.ask {
+  background: #f7f5f2;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ask-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(32px, 6vw, 80px);
+}
+
+.ask-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  max-width: 560px;
+}
+
+.ask-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ask-form small {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.ask-form input,
+.ask-form select,
+.ask-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  background: #fff;
+  border: 1px solid #cfcac3;
+  border-radius: 0;
+}
+
+.ask-form :focus {
+  outline: 2px solid var(--red);
+  outline-offset: -1px;
+}
+
+.ask-form .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ask-form .btn {
+  justify-self: start;
+}
+
+.form-error {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.sent {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 28px;
+  padding: 24px;
+  background: #fff;
+  border-left: 4px solid var(--red);
+}
+
+.sent p {
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.answers {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.answers li {
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.answers .q {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.02rem;
+}
+
+.answers .a {
+  margin-top: 10px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.answers span {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* ---------- Your Guild ---------- */
+.cabinet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 28px 20px;
+  margin-top: 36px;
+}
+
+.cabinet li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cabinet img,
+.cabinet .avatar {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.cabinet .avatar {
+  display: grid;
+  place-items: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--tartan);
+}
+
+.cabinet strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cabinet span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.cabinet p {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+}
+
+.foot a {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .ask-grid {
+    grid-template-columns: 1fr;
   }
-  .ballot-big strong {
-    font-size: 1.15rem;
+}
+
+@media (max-width: 600px) {
+  .events {
+    grid-template-columns: 1fr;
   }
-  .ballot-big .tick {
-    width: 44px;
-    height: 44px;
+  .ask-form .two {
+    grid-template-columns: 1fr;
+  }
+  .cabinet {
+    grid-template-columns: 1fr 1fr;
   }
 }

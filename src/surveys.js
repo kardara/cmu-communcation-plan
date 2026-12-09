@@ -4,7 +4,14 @@ export const SCALES = {
   satisfaction: ['Very dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very satisfied'],
   agreement: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
   quality: ['Very poor', 'Poor', 'Fair', 'Good', 'Excellent'],
+  price: ['Far too expensive', 'Too expensive', 'About right', 'Good value', 'Very good value'],
 }
+export const SCALE_NAMES = [
+  ['satisfaction', 'Satisfaction'],
+  ['quality', 'Quality (very poor → excellent)'],
+  ['agreement', 'Agreement'],
+  ['price', 'Price (too expensive → good value)'],
+]
 export const NA = 0 // “Doesn’t apply to me” in a rating grid
 
 export const QUESTION_TYPES = [
@@ -21,9 +28,15 @@ export function minutesToAnswer(survey) {
   let m = 0
   for (const sec of survey.sections || [])
     for (const q of sec.questions || [])
-      m += q.type === 'grid' ? (q.rows || []).length * 0.1 : { rating: 0.1, choice: 0.2, multi: 0.3, short: 0.3, long: 0.6 }[q.type] || 0.3
+      if (!q.showIf?.q)
+        // follow-up questions only some students see
+        m +=
+          q.type === 'grid' ? (q.rows || []).length * 0.1 : { rating: 0.1, choice: 0.2, multi: 0.3, short: 0.3, long: 0.6 }[q.type] || 0.3
   return Math.max(2, Math.round(m))
 }
+
+// A question with showIf { q, in: [...] } only appears when that earlier one-choice answer is one of the listed options
+export const isVisible = (question, answers) => !question.showIf?.q || (question.showIf.in || []).includes(answers?.[question.showIf.q])
 
 export const uid = () => crypto.randomUUID().slice(0, 8)
 
@@ -95,10 +108,15 @@ const section = (title, description, questions) => ({
 
 // The CMU-Africa campus life survey: one pass over everything that shapes a student's semester.
 export function campusSurveyTemplate(term = '2026–2027') {
+  const lost = ['Yes, once', 'Yes, more than once']
+  const fridge = q('choice', 'Has your food ever gone missing or been taken from the shared fridge?', {
+    ministry_id: 'social',
+    options: [...lost, 'No', 'I don’t use the fridge'],
+  })
   return {
     title: `CMU-Africa Student Experience Survey ${term}`,
     intro:
-      'The Student Guild wants to hear about your whole experience at CMU-Africa: classes, campus, student life, services and the Guild itself. ' +
+      'The Student Guild wants to hear about your whole experience at CMU-Africa: classes, campus, food and the lounge, student life, services and the Guild itself. ' +
       'It is anonymous: no one, not even the Guild, can see who said what. ' +
       'We will share what we heard and what we are doing about it.',
     thank_you:
@@ -149,7 +167,6 @@ export function campusSurveyTemplate(term = '2026–2027') {
             'Group work and meeting rooms',
             'Wi-Fi and internet',
             'Printing and IT support',
-            'Food and drinks on or near campus',
             'Cleanliness and restrooms',
             'Shuttle service (routes, times, reliability)',
             'Safety and security',
@@ -160,6 +177,80 @@ export function campusSurveyTemplate(term = '2026–2027') {
           help: 'Be specific, e.g. the room number, the time of day, what happens.',
           ministry_id: 'vp',
         }),
+      ]),
+      section('Food, the lounge and the kitchen', 'Lunch, buffets, the vending machine, the student lounge and the shared fridge.', [
+        q('choice', 'How often do you buy food on campus (lunch, vending machine, café)?', {
+          ministry_id: 'social',
+          options: ['Every day', 'A few times a week', 'Rarely', 'Never: I bring my own food'],
+        }),
+        q('grid', 'How would you rate the quality of…', {
+          scale: 'quality',
+          ministry_id: 'social',
+          rows: [
+            'Lunch (taste, freshness, portions)',
+            'Variety of lunch options (vegetarian, halal, other diets)',
+            'Buffets at events',
+            'Vending machine food and drinks',
+            'Coffee, tea and drinks',
+          ],
+        }),
+        q('grid', 'How do you find the prices of…', {
+          scale: 'price',
+          ministry_id: 'social',
+          rows: ['Lunch', 'Buffets at events', 'Vending machine items', 'Coffee, tea and drinks'],
+        }),
+        q('grid', 'How would you rate the student lounge and kitchen?', {
+          scale: 'quality',
+          ministry_id: 'social',
+          rows: [
+            'Lounge comfort and seating',
+            'Lounge cleanliness',
+            'Microwaves (number and condition)',
+            'Space in the shared fridge',
+            'Fridge cleanliness',
+          ],
+        }),
+        fridge,
+        q('long', 'What kind of food was it?', {
+          help: 'e.g. a packed lunch, leftovers, drinks, fruit.',
+          ministry_id: 'social',
+          showIf: { q: fridge.id, in: lost },
+        }),
+        q('choice', 'When did it last happen?', {
+          ministry_id: 'social',
+          options: ['This week', 'This month', 'Earlier this semester', 'Last semester or before'],
+          showIf: { q: fridge.id, in: lost },
+        }),
+        q('choice', 'How long had your food been in the fridge when it went missing?', {
+          ministry_id: 'social',
+          options: ['Less than 2 hours', 'A few hours (same day)', 'Overnight', 'More than a day'],
+          showIf: { q: fridge.id, in: lost },
+        }),
+        q('choice', 'Was your food labelled with your name?', {
+          ministry_id: 'social',
+          options: ['Yes', 'No'],
+          showIf: { q: fridge.id, in: lost },
+        }),
+        q('long', 'Anything else about what happened?', {
+          ministry_id: 'social',
+          showIf: { q: fridge.id, in: lost },
+        }),
+        q('multi', 'What would help most? Choose up to 3.', {
+          max: 3,
+          ministry_id: 'social',
+          options: [
+            'Cheaper lunch options',
+            'More variety at lunch',
+            'Healthier vending machine options',
+            'Clear fridge rules and a weekly clean-out',
+            'Name labels and dated containers',
+            'Personal or lockable fridge space',
+            'More fridge space',
+            'More microwaves',
+            'A more comfortable lounge',
+          ],
+        }),
+        q('long', 'What do you suggest for food, lunch, the vending machine or the lounge?', { ministry_id: 'social' }),
       ]),
       section('Student life and wellbeing', 'Events, clubs, sports and how you are doing.', [
         q('grid', 'How satisfied are you with…', {
@@ -236,7 +327,7 @@ export function campusSurveyTemplate(term = '2026–2027') {
             'Workload',
             'Classrooms and study spaces',
             'Wi-Fi and IT',
-            'Food',
+            'Food, lunch and the lounge',
             'Shuttle and transport',
             'Events and social life',
             'Sports',
@@ -253,6 +344,9 @@ export function campusSurveyTemplate(term = '2026–2027') {
     ],
   }
 }
+
+// The template's sections, for adding one to an existing survey (Edit → Add a section from the template)
+export const templateSections = (term) => campusSurveyTemplate(term).sections
 
 export function blankSurvey() {
   return {

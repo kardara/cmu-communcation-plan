@@ -4,7 +4,7 @@ import { Brand, Ribbon } from './Brand.jsx'
 import Icon from './Icon.jsx'
 import { fmtDate } from './lib/dates.js'
 import { getSurveyBySlug, submitSurvey } from './lib/db.js'
-import { NA, SCALES, minutesToAnswer } from './surveys.js'
+import { NA, SCALES, isVisible, minutesToAnswer } from './surveys.js'
 
 export function parseSurveyPath(pathname = location.pathname) {
   const m = pathname.match(/^\/s\/([a-z0-9-]+)$/)
@@ -223,7 +223,9 @@ export default function SurveyPage({ slug }) {
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const next = () => {
-    const miss = sections[step].questions.filter((q) => q.required && !isAnswered(q, answers[q.id])).map((q) => q.id)
+    const miss = sections[step].questions
+      .filter((q) => isVisible(q, answers) && q.required && !isAnswered(q, answers[q.id]))
+      .map((q) => q.id)
     if (miss.length) {
       setMissing(miss)
       document.getElementById(`q-${miss[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -237,7 +239,14 @@ export default function SurveyPage({ slug }) {
     setState('sending')
     setSendError('')
     try {
-      await submitSurvey(slug, email, answers)
+      // answers to follow-up questions the student no longer sees are left out
+      const visible = new Set(
+        sections
+          .flatMap((s) => s.questions)
+          .filter((q) => isVisible(q, answers))
+          .map((q) => q.id),
+      )
+      await submitSurvey(slug, email, Object.fromEntries(Object.entries(answers).filter(([k]) => visible.has(k))))
       localStorage.setItem(store, JSON.stringify({ done: true }))
       setState('done')
       top.current?.scrollIntoView({ behavior: 'smooth' })
@@ -251,8 +260,9 @@ export default function SurveyPage({ slug }) {
       setState('idle')
     }
   }
-  const answeredCount = sections.flatMap((s) => s.questions).filter((q) => isAnswered(q, answers[q.id])).length
-  const questionCount = sections.flatMap((s) => s.questions).length
+  const shownQs = sections.flatMap((s) => s.questions).filter((q) => isVisible(q, answers))
+  const answeredCount = shownQs.filter((q) => isAnswered(q, answers[q.id])).length
+  const questionCount = shownQs.length
   const closed = survey && survey.status === 'closed'
 
   return (
@@ -390,18 +400,30 @@ export default function SurveyPage({ slug }) {
               <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">{sections[step].title}</h2>
               {sections[step].description && <p className="mt-2 text-neutral-600">{sections[step].description}</p>}
               <div className="mt-8 grid gap-10">
-                {sections[step].questions.map((q) => (
-                  <Question
-                    key={q.id}
-                    q={q}
-                    value={answers[q.id]}
-                    missing={missing.includes(q.id)}
-                    onChange={(v) => {
-                      setAnswers((a) => ({ ...a, [q.id]: v }))
-                      setMissing((m) => m.filter((x) => x !== q.id))
-                    }}
-                  />
-                ))}
+                {sections[step].questions
+                  .filter((q) => isVisible(q, answers))
+                  .map((q) => {
+                    const item = (
+                      <Question
+                        key={q.id}
+                        q={q}
+                        value={answers[q.id]}
+                        missing={missing.includes(q.id)}
+                        onChange={(v) => {
+                          setAnswers((a) => ({ ...a, [q.id]: v }))
+                          setMissing((m) => m.filter((x) => x !== q.id))
+                        }}
+                      />
+                    )
+                    // follow-up questions sit indented under the answer that opened them
+                    return q.showIf?.q ? (
+                      <div key={q.id} className="survey-followup -mt-4 border-l-2 border-brand-200 pl-5">
+                        {item}
+                      </div>
+                    ) : (
+                      item
+                    )
+                  })}
               </div>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-7 py-5 md:px-10">

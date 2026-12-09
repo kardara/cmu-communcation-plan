@@ -8,12 +8,14 @@ import {
   NA,
   QUESTION_TYPES,
   SCALES,
+  SCALE_NAMES,
   answerAt,
   blankSurvey,
   minutesToAnswer,
   campusSurveyTemplate,
   ratingItems,
   score,
+  templateSections,
   uid,
 } from '../surveys.js'
 import { downloadCsv, useQr } from './tools.js'
@@ -653,19 +655,21 @@ function Share({ survey }) {
   )
 }
 
-// ---------- Questions (builder) ----------
+// ---------- Edit survey (details, sections, questions) ----------
 const lines = (t) =>
   t
     .split('\n')
     .map((x) => x.trim())
     .filter(Boolean)
+const small = 'cursor-pointer rounded-md border border-neutral-300 bg-white px-2 py-1'
 
-function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
+function QuestionEditor({ q, onChange, onRemove, onMove, ministries, earlier }) {
   const set = (patch) => onChange({ ...q, ...patch })
   const hasOptions = q.type === 'choice' || q.type === 'multi'
+  const trigger = earlier.find((x) => x.id === q.showIf?.q)
   return (
-    <div className="grid gap-3 rounded-lg border border-neutral-200 bg-white p-4">
-      <div className="grid gap-2 sm:grid-cols-[1fr_210px]">
+    <div className={`grid gap-3 rounded-lg border bg-white p-4 ${q.showIf?.q ? 'border-brand-200 border-l-4' : 'border-neutral-200'}`}>
+      <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
         <input
           aria-label="Question"
           placeholder="Question"
@@ -696,47 +700,76 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
       </div>
       <input
         aria-label="Help text"
-        placeholder="Help text (optional)"
+        placeholder="Help text under the question (optional)"
         value={q.help || ''}
         onChange={(e) => set({ help: e.target.value })}
         className="field py-2! text-sm!"
       />
-      {q.type === 'grid' && (
+      {(q.type === 'grid' || hasOptions) && (
         <label className="grid gap-1 text-sm font-semibold">
-          Items to rate, one per line
+          {q.type === 'grid' ? 'Items to rate, one per line' : 'Options, one per line'}
           <textarea
             className="field text-sm!"
-            rows={Math.max(3, (q.rows || []).length)}
-            value={(q.rows || []).join('\n')}
-            onChange={(e) => set({ rows: e.target.value.split('\n') })}
-            onBlur={(e) => set({ rows: lines(e.target.value) })}
+            rows={Math.max(3, (q.type === 'grid' ? q.rows : q.options || []).length)}
+            value={((q.type === 'grid' ? q.rows : q.options) || []).join('\n')}
+            onChange={(e) => set({ [q.type === 'grid' ? 'rows' : 'options']: e.target.value.split('\n') })}
+            onBlur={(e) => set({ [q.type === 'grid' ? 'rows' : 'options']: lines(e.target.value) })}
           />
         </label>
       )}
-      {hasOptions && (
-        <label className="grid gap-1 text-sm font-semibold">
-          Options, one per line
-          <textarea
-            className="field text-sm!"
-            rows={Math.max(3, (q.options || []).length)}
-            value={(q.options || []).join('\n')}
-            onChange={(e) => set({ options: e.target.value.split('\n') })}
-            onBlur={(e) => set({ options: lines(e.target.value) })}
-          />
-        </label>
+
+      {earlier.length > 0 && (
+        <div className="grid gap-2 rounded-md bg-neutral-50 p-3 text-sm">
+          <label className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">Show</span>
+            <select
+              value={q.showIf?.q || ''}
+              onChange={(e) => set({ showIf: e.target.value ? { q: e.target.value, in: [] } : undefined })}
+              className={`${small} max-w-full`}
+            >
+              <option value="">always</option>
+              {earlier.map((x) => (
+                <option key={x.id} value={x.id}>
+                  only if “{x.label.length > 60 ? `${x.label.slice(0, 60)}…` : x.label}” is…
+                </option>
+              ))}
+            </select>
+          </label>
+          {trigger && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {trigger.options.map((o) => (
+                <label key={o} className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    className="accent-brand-600"
+                    checked={(q.showIf.in || []).includes(o)}
+                    onChange={(e) =>
+                      set({
+                        showIf: { ...q.showIf, in: e.target.checked ? [...(q.showIf.in || []), o] : q.showIf.in.filter((x) => x !== o) },
+                      })
+                    }
+                  />
+                  {o}
+                </label>
+              ))}
+              {!q.showIf.in?.length && (
+                <span className="font-semibold text-brand-700">Tick at least one answer, or nobody will see this question.</span>
+              )}
+            </div>
+          )}
+        </div>
       )}
+
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {(q.type === 'grid' || q.type === 'rating') && (
           <label className="flex items-center gap-2">
             Scale
-            <select
-              value={q.scale || 'satisfaction'}
-              onChange={(e) => set({ scale: e.target.value })}
-              className="cursor-pointer rounded-md border border-neutral-300 px-2 py-1"
-            >
-              <option value="satisfaction">Satisfaction</option>
-              <option value="quality">Quality (poor → excellent)</option>
-              <option value="agreement">Agreement</option>
+            <select value={q.scale || 'satisfaction'} onChange={(e) => set({ scale: e.target.value })} className={small}>
+              {SCALE_NAMES.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
             </select>
           </label>
         )}
@@ -752,13 +785,9 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
             />
           </label>
         )}
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2" title="Which ministry follows up on answers to this question">
           Ministry
-          <select
-            value={q.ministry_id || ''}
-            onChange={(e) => set({ ministry_id: e.target.value || undefined })}
-            className="cursor-pointer rounded-md border border-neutral-300 px-2 py-1"
-          >
+          <select value={q.ministry_id || ''} onChange={(e) => set({ ministry_id: e.target.value || undefined })} className={small}>
             <option value="">—</option>
             {ministries.map((m) => (
               <option key={m.id} value={m.id}>
@@ -773,7 +802,7 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
             checked={!!q.required}
             onChange={(e) => set({ required: e.target.checked })}
             className="accent-brand-600"
-          />{' '}
+          />
           Required
         </label>
         {q.type === 'choice' && (
@@ -783,15 +812,15 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
               checked={!!q.segment}
               onChange={(e) => set({ segment: e.target.checked })}
               className="accent-brand-600"
-            />{' '}
+            />
             Filter results by this
           </label>
         )}
         <span className="grow" />
-        <button type="button" className="a-btn small" onClick={() => onMove(-1)} aria-label="Move up">
+        <button type="button" className="a-btn small" onClick={() => onMove(-1)} aria-label="Move question up">
           ↑
         </button>
-        <button type="button" className="a-btn small" onClick={() => onMove(1)} aria-label="Move down">
+        <button type="button" className="a-btn small" onClick={() => onMove(1)} aria-label="Move question down">
           ↓
         </button>
         <button type="button" className="a-btn small danger" onClick={onRemove}>
@@ -802,11 +831,40 @@ function QuestionEditor({ q, onChange, onRemove, onMove, ministries }) {
   )
 }
 
+// Tidy before saving: trim lists, drop empty questions and "show only if" rules that point nowhere
+function cleanSections(sections) {
+  const all = sections.flatMap((s) => s.questions)
+  return sections.map((s) => ({
+    ...s,
+    questions: s.questions
+      .filter((q) => q.label.trim())
+      .map((q) => {
+        const out = { ...q, rows: q.rows && lines(q.rows.join('\n')), options: q.options && lines(q.options.join('\n')) }
+        const t = all.find((x) => x.id === q.showIf?.q && x.type === 'choice')
+        if (!t) delete out.showIf
+        else out.showIf = { q: t.id, in: (q.showIf.in || []).filter((o) => t.options.includes(o)) }
+        return out
+      }),
+  }))
+}
+
 function Builder({ survey, responses, onSaved, ctx }) {
-  const [sections, setSections] = useState(survey.sections)
+  const start = { title: survey.title, intro: survey.intro, thank_you: survey.thank_you, sections: survey.sections }
+  const [v, setV] = useState(start)
+  const [open, setOpen] = useState(() => new Set(survey.sections.length <= 2 ? survey.sections.map((s) => s.id) : []))
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const dirty = JSON.stringify(sections) !== JSON.stringify(survey.sections)
+  const [error, setError] = useState('')
+  const dirty = JSON.stringify(v) !== JSON.stringify(start)
+  const sections = v.sections
+  const setSections = (s) => setV((x) => ({ ...x, sections: typeof s === 'function' ? s(x.sections) : s }))
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
   const move = (arr, i, d) => {
     const j = i + d
     if (j < 0 || j >= arr.length) return arr
@@ -814,29 +872,33 @@ function Builder({ survey, responses, onSaved, ctx }) {
     ;[c[i], c[j]] = [c[j], c[i]]
     return c
   }
-  const setSection = (i, patch) => setSections(sections.map((s, k) => (k === i ? { ...s, ...patch } : s)))
-  const setQ = (i, j, q) =>
-    setSection(i, {
-      questions: sections[i].questions.map((x, k) => (k === j ? q : x)),
+  const toggle = (id, on) =>
+    setOpen((o) => {
+      const n = new Set(o)
+      ;(on ?? !n.has(id)) ? n.add(id) : n.delete(id)
+      return n
     })
+  const setSection = (i, patch) => setSections((ss) => ss.map((s, k) => (k === i ? { ...s, ...patch } : s)))
+  const fromTemplate = templateSections(GUILD.term)
+  const have = new Set(sections.map((s) => s.title.trim().toLowerCase()))
 
   const save = async () => {
     setBusy(true)
-    const clean = sections.map((s) => ({
-      ...s,
-      questions: s.questions
-        .filter((q) => q.label.trim())
-        .map((q) => ({
-          ...q,
-          rows: q.rows && lines(q.rows.join('\n')),
-          options: q.options && lines(q.options.join('\n')),
-        })),
-    }))
-    await update('surveys', survey.id, { sections: clean })
+    setError('')
+    try {
+      await update('surveys', survey.id, {
+        title: v.title.trim() || survey.title,
+        intro: v.intro,
+        thank_you: v.thank_you,
+        sections: cleanSections(sections),
+      })
+      setMsg('Saved.')
+      setTimeout(() => setMsg(''), 2000)
+      onSaved()
+    } catch (e) {
+      setError(e.message)
+    }
     setBusy(false)
-    setMsg('Saved.')
-    setTimeout(() => setMsg(''), 2000)
-    onSaved()
   }
 
   return (
@@ -847,98 +909,185 @@ function Builder({ survey, responses, onSaved, ctx }) {
           separates or hides the answers already given.
         </p>
       )}
-      {sections.map((s, i) => (
-        <section key={s.id} className="card grid gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow">Section {i + 1}</span>
-            <span className="grow" />
-            <button type="button" className="a-btn small" onClick={() => setSections(move(sections, i, -1))} aria-label="Move section up">
-              ↑
-            </button>
-            <button type="button" className="a-btn small" onClick={() => setSections(move(sections, i, 1))} aria-label="Move section down">
-              ↓
-            </button>
-            <button type="button" className="a-btn small danger" onClick={() => setSections(sections.filter((_, k) => k !== i))}>
-              Remove section
-            </button>
-          </div>
+
+      <section className="card grid gap-4">
+        <h2 className="mb-0!">Survey details</h2>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Title
           <input
-            aria-label="Section title"
-            value={s.title}
-            onChange={(e) => setSection(i, { title: e.target.value })}
+            value={v.title}
+            onChange={(e) => setV({ ...v, title: e.target.value })}
             className="field font-display text-xl! font-semibold"
           />
-          <input
-            aria-label="Section description"
-            placeholder="Short description (optional)"
-            value={s.description || ''}
-            onChange={(e) => setSection(i, { description: e.target.value })}
-            className="field py-2! text-sm!"
+        </label>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Introduction (first screen)
+          <textarea rows={4} value={v.intro} onChange={(e) => setV({ ...v, intro: e.target.value })} className="field font-normal" />
+        </label>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Thank-you message
+          <textarea
+            rows={2}
+            value={v.thank_you}
+            onChange={(e) => setV({ ...v, thank_you: e.target.value })}
+            className="field font-normal"
           />
-          <div className="grid gap-3 rounded-lg bg-neutral-50 p-3">
-            {s.questions.map((q, j) => (
-              <QuestionEditor
-                key={q.id}
-                q={q}
-                ministries={ctx.ministries}
-                onChange={(nq) => setQ(i, j, nq)}
-                onRemove={() =>
-                  setSection(i, {
-                    questions: s.questions.filter((_, k) => k !== j),
-                  })
-                }
-                onMove={(d) => setSection(i, { questions: move(s.questions, j, d) })}
-              />
-            ))}
-            <button
-              type="button"
-              className="a-btn justify-self-start"
-              onClick={() =>
-                setSection(i, {
-                  questions: [
-                    ...s.questions,
-                    {
-                      id: uid(),
-                      type: 'long',
-                      label: '',
-                      help: '',
-                      required: false,
-                    },
-                  ],
-                })
-              }
-            >
-              + Add a question
-            </button>
-          </div>
-        </section>
-      ))}
-      <button
-        type="button"
-        className="a-btn justify-self-start"
-        onClick={() =>
-          setSections([
-            ...sections,
-            {
-              id: uid(),
-              title: `Section ${sections.length + 1}`,
-              description: '',
-              questions: [],
-            },
-          ])
-        }
-      >
-        + Add a section
-      </button>
-      <div className="sticky bottom-4 z-10 flex items-center gap-3 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-lg backdrop-blur">
-        <button type="button" className="a-btn primary" onClick={save} disabled={!dirty || busy}>
-          {busy ? 'Saving…' : 'Save questions'}
+        </label>
+      </section>
+
+      <div className="toolbar">
+        <h2 className="m-0 text-lg font-semibold">
+          {sections.length} sections · {sections.reduce((a, s) => a + s.questions.length, 0)} questions
+        </h2>
+        <span className="grow" />
+        <button type="button" className="a-btn small" onClick={() => setOpen(new Set(sections.map((s) => s.id)))}>
+          Expand all
         </button>
-        <a className="a-btn" href={`/s/${survey.slug}?preview`} target="_blank" rel="noreferrer">
+        <button type="button" className="a-btn small" onClick={() => setOpen(new Set())}>
+          Collapse all
+        </button>
+      </div>
+
+      {sections.map((s, i) => {
+        const isOpen = open.has(s.id)
+        const before = sections.slice(0, i).flatMap((x) => x.questions)
+        return (
+          <section key={s.id} className="card grid gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => toggle(s.id)}
+                className="flex min-w-0 grow cursor-pointer items-center gap-3 text-left"
+                aria-expanded={isOpen}
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">
+                  {i + 1}
+                </span>
+                <span className="min-w-0">
+                  <strong className="block truncate font-display text-lg">{s.title || 'Untitled section'}</strong>
+                  <span className="muted text-xs">
+                    {s.questions.length} questions{s.questions.some((q) => q.showIf?.q) ? ' · with follow-ups' : ''}
+                  </span>
+                </span>
+                <span className="ml-auto text-sm font-semibold text-brand-700">{isOpen ? 'Close' : 'Edit'}</span>
+              </button>
+              <button type="button" className="a-btn small" onClick={() => setSections(move(sections, i, -1))} aria-label="Move section up">
+                ↑
+              </button>
+              <button
+                type="button"
+                className="a-btn small"
+                onClick={() => setSections(move(sections, i, 1))}
+                aria-label="Move section down"
+              >
+                ↓
+              </button>
+            </div>
+            {isOpen && (
+              <>
+                <input
+                  aria-label="Section title"
+                  value={s.title}
+                  onChange={(e) => setSection(i, { title: e.target.value })}
+                  className="field font-display text-xl! font-semibold"
+                />
+                <input
+                  aria-label="Section description"
+                  placeholder="Short description (optional)"
+                  value={s.description || ''}
+                  onChange={(e) => setSection(i, { description: e.target.value })}
+                  className="field py-2! text-sm!"
+                />
+                <div className="grid gap-3 rounded-lg bg-neutral-50 p-3">
+                  {s.questions.map((q, j) => (
+                    <QuestionEditor
+                      key={q.id}
+                      q={q}
+                      ministries={ctx.ministries}
+                      earlier={[...before, ...s.questions.slice(0, j)].filter((x) => x.type === 'choice')}
+                      onChange={(nq) => setSection(i, { questions: s.questions.map((x, k) => (k === j ? nq : x)) })}
+                      onRemove={() => setSection(i, { questions: s.questions.filter((_, k) => k !== j) })}
+                      onMove={(d) => setSection(i, { questions: move(s.questions, j, d) })}
+                    />
+                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="a-btn"
+                      onClick={() =>
+                        setSection(i, { questions: [...s.questions, { id: uid(), type: 'long', label: '', help: '', required: false }] })
+                      }
+                    >
+                      + Add a question
+                    </button>
+                    <span className="grow" />
+                    <button type="button" className="a-btn danger" onClick={() => setSections(sections.filter((_, k) => k !== i))}>
+                      Remove this section
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )
+      })}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="a-btn"
+          onClick={() => {
+            const id = uid()
+            setSections([...sections, { id, title: `Section ${sections.length + 1}`, description: '', questions: [] }])
+            toggle(id, true)
+          }}
+        >
+          + Add an empty section
+        </button>
+        <select
+          className={`${small} min-h-10`}
+          value=""
+          onChange={(e) => {
+            const sec = fromTemplate.find((x) => x.id === e.target.value)
+            if (!sec) return
+            const last = sections.at(-1)
+            // keep "Priorities" last if the survey has it
+            const at = last && /priorit/i.test(last.title) ? sections.length - 1 : sections.length
+            setSections([...sections.slice(0, at), sec, ...sections.slice(at)])
+            toggle(sec.id, true)
+          }}
+          aria-label="Add a section from the template"
+        >
+          <option value="">+ Add a section from the template…</option>
+          {fromTemplate.map((x) => (
+            <option key={x.id} value={x.id} disabled={have.has(x.title.trim().toLowerCase())}>
+              {x.title} ({x.questions.length} questions){have.has(x.title.trim().toLowerCase()) ? ': already in this survey' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+        <button type="button" className="a-btn primary" onClick={save} disabled={!dirty || busy}>
+          {busy ? 'Saving…' : 'Save changes'}
+        </button>
+        {dirty && (
+          <button type="button" className="a-btn" onClick={() => setV(start)}>
+            Discard
+          </button>
+        )}
+        <a
+          className="a-btn"
+          href={`/s/${survey.slug}?preview`}
+          target="_blank"
+          rel="noreferrer"
+          title={dirty ? 'Save first to preview your changes' : ''}
+        >
           Preview <Icon name="external" size={14} />
         </a>
         {dirty && <span className="muted text-sm">Unsaved changes</span>}
         {msg && <Pill tone="green">{msg}</Pill>}
+        {error && <span className="form-error">{error}</span>}
       </div>
     </div>
   )
@@ -948,10 +1097,10 @@ function Builder({ survey, responses, onSaved, ctx }) {
 function Settings({ survey, onSaved, onDeleted }) {
   return (
     <section className="card">
-      <h2>Survey settings</h2>
+      <h2>Status and closing date</h2>
+      <p className="muted mb-4 text-sm">The title, introduction and questions are in the Edit survey tab.</p>
       <RecordForm
         fields={[
-          { k: 'title', label: 'Title', required: true, wide: true },
           {
             k: 'status',
             label: 'Status',
@@ -963,33 +1112,11 @@ function Settings({ survey, onSaved, onDeleted }) {
               ['closed', 'Closed'],
             ],
           },
-          {
-            k: 'closes_at',
-            label: 'Closes automatically on (optional)',
-            type: 'datetime',
-          },
-          {
-            k: 'intro',
-            label: 'Introduction (first screen)',
-            type: 'textarea',
-            rows: 4,
-          },
-          {
-            k: 'thank_you',
-            label: 'Thank-you message',
-            type: 'textarea',
-            rows: 3,
-          },
+          { k: 'closes_at', label: 'Closes automatically on (optional)', type: 'datetime' },
         ]}
         initial={survey}
-        onSave={async ({ title, status, closes_at, intro, thank_you }) => {
-          await update('surveys', survey.id, {
-            title,
-            status,
-            closes_at: closes_at || null,
-            intro,
-            thank_you,
-          })
+        onSave={async ({ status, closes_at }) => {
+          await update('surveys', survey.id, { status, closes_at: closes_at || null })
           onSaved()
         }}
         onDelete={async () => {
@@ -1004,7 +1131,8 @@ function Settings({ survey, onSaved, onDeleted }) {
 
 // ---------- One survey ----------
 function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
-  const [tab, setTab] = useState('results')
+  // a draft opens in the editor; a live survey on its results
+  const [tab, setTab] = useState(survey.status === 'draft' && ctx.isComms ? 'edit' : 'results')
   const [responses, setResponses] = useState(null)
   const [issues, setIssues] = useState(null)
   const [error, setError] = useState('')
@@ -1076,7 +1204,7 @@ function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
     ['share', 'Share'],
     ...(ctx.isComms
       ? [
-          ['questions', 'Questions'],
+          ['edit', 'Edit survey'],
           ['settings', 'Settings'],
         ]
       : []),
@@ -1104,6 +1232,11 @@ function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
         </div>
         <div className="item-actions">
           <Pill tone={STATUS[status][1]}>{STATUS[status][0]}</Pill>
+          {ctx.isComms && tab !== 'edit' && (
+            <button type="button" className="a-btn small" onClick={() => setTab('edit')}>
+              Edit survey
+            </button>
+          )}
           <a className="a-btn small" href={`/s/${survey.slug}?preview`} target="_blank" rel="noreferrer">
             Preview <Icon name="external" size={14} />
           </a>
@@ -1153,7 +1286,7 @@ function SurveyDetail({ survey, ctx, onBack, reloadSurveys }) {
       )}
       {tab === 'issues' && <Issues survey={survey} issues={issues} reload={loadIssues} ctx={ctx} />}
       {tab === 'share' && <Share survey={survey} />}
-      {tab === 'questions' && <Builder key={survey.updated_at} survey={survey} responses={responses} onSaved={reloadSurveys} ctx={ctx} />}
+      {tab === 'edit' && <Builder key={survey.updated_at} survey={survey} responses={responses} onSaved={reloadSurveys} ctx={ctx} />}
       {tab === 'settings' && <Settings key={survey.updated_at} survey={survey} onSaved={reloadSurveys} onDeleted={onBack} />}
     </div>
   )
@@ -1235,6 +1368,9 @@ export default function Surveys({ ctx }) {
                 {counts[s.id] ?? '…'} responses · {s.sections.length} sections · {qs} questions
                 {s.closes_at && ` · closes ${fmtDate(s.closes_at, { day: 'numeric', month: 'short' })}`}
               </p>
+              {st === 'draft' && ctx.isComms && (
+                <p className="text-sm font-semibold text-brand-700">Not open yet. Click to edit, preview and open it.</p>
+              )}
             </button>
           )
         })}
@@ -1246,7 +1382,7 @@ export default function Surveys({ ctx }) {
             {[
               [
                 'Student experience survey',
-                'Recommended. Classes, campus, student life, services, the Guild and priorities: 7 sections, about 9 minutes.',
+                `Recommended. Classes, campus, food and the lounge, student life, services, the Guild and priorities: ${campusSurveyTemplate().sections.length} sections, about ${minutesToAnswer(campusSurveyTemplate())} minutes.`,
                 () => campusSurveyTemplate(GUILD.term),
               ],
               ['Blank survey', 'Start from one empty section and build your own.', blankSurvey],

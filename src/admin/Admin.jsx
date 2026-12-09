@@ -25,18 +25,18 @@ const PAGES = [
 function Brand({ light }) {
   return (
     <span className="flex items-center gap-3">
-      <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 font-display text-xl font-semibold text-white">
-        G
-      </span>
+      <span aria-hidden="true" className="h-10 w-1.5 rounded-full bg-brand-600" />
       <span className="leading-tight">
-        <strong className={`block text-[15px] font-bold ${light ? 'text-white' : 'text-slate-900'}`}>Student Guild</strong>
-        <small className={`block text-xs ${light ? 'text-slate-400' : 'text-slate-500'}`}>Guild portal</small>
+        <strong className={`block font-display text-xl font-semibold ${light ? 'text-white' : 'text-neutral-900'}`}>Student Guild</strong>
+        <small className={`block text-[11px] font-semibold tracking-[0.12em] uppercase ${light ? 'text-neutral-400' : 'text-iron'}`}>
+          Guild portal
+        </small>
       </span>
     </span>
   )
 }
 
-const ROLE_LABEL = { admin: 'Admin', comms: 'Comms team', minister: 'Minister' }
+const Ribbon = ({ className = 'h-1.5' }) => <div aria-hidden="true" className={`tartan ${className}`} />
 
 function SignIn({ notMember, onDone }) {
   const [email, setEmail] = useState('')
@@ -58,14 +58,14 @@ function SignIn({ notMember, onDone }) {
 
   return (
     <div className="signin">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-600/25 blur-3xl" />
       <div className="signin-card">
+        <Ribbon className="absolute inset-x-0 top-0 h-2" />
         <a href="/" className="signin-brand">
           <Brand />
         </a>
         <div>
           <h1>Sign in</h1>
-          <p className="mt-1 text-slate-600">For Guild ministers and the Communications team.</p>
+          <p className="mt-1 text-neutral-600">For Guild ministers and the Communications team.</p>
         </div>
         {notMember && (
           <p className="form-error">
@@ -142,6 +142,7 @@ export default function Admin() {
   return (
     <div className={`portal ${menu ? 'menu-open' : ''}`}>
       <aside className="side">
+        <Ribbon className="absolute inset-x-0 top-0 h-1.5" />
         <a href="/" className="side-brand">
           <Brand light />
         </a>

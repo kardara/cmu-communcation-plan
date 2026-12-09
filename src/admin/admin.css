@@ -3,7 +3,7 @@
 
 /* ---------- Shell ---------- */
 .portal {
-  @apply grid min-h-screen bg-slate-50 text-slate-900 md:grid-cols-[260px_minmax(0,1fr)];
+  @apply grid min-h-screen bg-paper text-neutral-900 md:grid-cols-[260px_minmax(0,1fr)];
 }
 
 .side {
@@ -21,7 +21,7 @@
   @apply grid gap-1;
 }
 .side nav a {
-  @apply flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-white;
+  @apply flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-neutral-400 transition-colors duration-200 hover:bg-white/5 hover:text-white;
 }
 .side nav a.is-active {
   @apply bg-white/10 text-white;
@@ -37,7 +37,7 @@
   @apply flex items-center gap-3;
 }
 .side-me .who span {
-  @apply block text-xs text-slate-400;
+  @apply block text-xs text-neutral-400;
 }
 .side-me .a-btn {
   @apply justify-self-start border-white/20 bg-transparent text-white hover:border-white/60;
@@ -63,11 +63,11 @@
 }
 
 .hello {
-  @apply text-lg text-slate-600;
+  @apply text-lg text-neutral-600;
 }
 
 .muted {
-  @apply text-slate-500;
+  @apply text-neutral-500;
 }
 
 .form-error {
@@ -76,7 +76,7 @@
 
 /* ---------- Controls ---------- */
 .a-btn {
-  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold whitespace-nowrap text-slate-900 transition-colors duration-200 hover:border-slate-900 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-neutral-300 bg-white px-4 text-sm font-semibold whitespace-nowrap text-neutral-900 transition-colors duration-200 hover:border-neutral-900 disabled:cursor-not-allowed disabled:opacity-50;
 }
 .a-btn.primary {
   @apply border-brand-600 bg-brand-600 text-white hover:border-brand-700 hover:bg-brand-700;
@@ -92,7 +92,7 @@
 }
 
 .icon-btn {
-  @apply grid size-11 cursor-pointer place-items-center rounded-xl text-slate-700 transition-colors duration-200 hover:bg-slate-200;
+  @apply grid size-11 cursor-pointer place-items-center rounded-xl text-neutral-700 transition-colors duration-200 hover:bg-neutral-200;
 }
 
 .toolbar {
@@ -100,7 +100,7 @@
 }
 .toolbar select,
 .route {
-  @apply min-h-10 cursor-pointer rounded-xl border border-slate-300 bg-white px-3 text-sm;
+  @apply min-h-10 cursor-pointer rounded-xl border border-neutral-300 bg-white px-3 text-sm;
 }
 .route {
   @apply min-h-8 px-2 text-xs;
@@ -115,13 +115,13 @@
 }
 
 .tabs {
-  @apply inline-flex rounded-full bg-slate-200/70 p-1;
+  @apply inline-flex rounded-full bg-neutral-200/70 p-1;
 }
 .tabs button {
-  @apply min-h-9 cursor-pointer rounded-full px-4 text-sm font-semibold text-slate-600 transition-colors duration-200 hover:text-slate-900;
+  @apply min-h-9 cursor-pointer rounded-full px-4 text-sm font-semibold text-neutral-600 transition-colors duration-200 hover:text-neutral-900;
 }
 .tabs button.is-active {
-  @apply bg-white text-slate-900 shadow-sm;
+  @apply bg-white text-neutral-900 shadow-sm;
 }
 
 .check {
@@ -135,7 +135,7 @@
   @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap first-letter:uppercase;
 }
 .pill-grey {
-  @apply bg-slate-100 text-slate-700;
+  @apply bg-neutral-100 text-neutral-700;
 }
 .pill-red {
   @apply bg-brand-50 text-brand-800;
@@ -151,7 +151,7 @@
 }
 
 .empty {
-  @apply p-8 text-center text-slate-500;
+  @apply p-8 text-center text-neutral-500;
 }
 
 .note {
@@ -160,7 +160,7 @@
 
 /* ---------- Cards and lists ---------- */
 .card {
-  @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-5 md:p-6;
+  @apply min-w-0 rounded-lg border border-neutral-200 bg-white p-5 md:p-6;
 }
 .card h2 {
   @apply mb-4 text-base font-bold;
@@ -174,10 +174,10 @@
   @apply grid gap-3;
 }
 .items > li {
-  @apply grid gap-2.5 rounded-2xl border border-slate-200 bg-white p-4 md:p-5;
+  @apply grid gap-2.5 rounded-lg border border-neutral-200 bg-white p-4 md:p-5;
 }
 .items > li p {
-  @apply text-sm leading-relaxed text-slate-600;
+  @apply text-sm leading-relaxed text-neutral-600;
 }
 
 .item-top {
@@ -192,14 +192,14 @@
 }
 
 .post {
-  @apply my-3 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap;
+  @apply my-3 w-full resize-y rounded-xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap;
 }
 
 .sugg-msg {
-  @apply font-display text-lg! text-slate-900!;
+  @apply font-display text-lg! text-neutral-900!;
 }
 .sugg textarea {
-  @apply w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  @apply w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
 }
 
 /* ---------- Overview ---------- */
@@ -207,13 +207,13 @@
   @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
 }
 .stat {
-  @apply grid cursor-pointer gap-1 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors duration-200 hover:border-slate-400;
+  @apply grid cursor-pointer gap-1 rounded-lg border border-neutral-200 bg-white p-5 text-left transition-colors duration-200 hover:border-neutral-400;
 }
 .stat strong {
   @apply font-display text-4xl font-semibold;
 }
 .stat span {
-  @apply text-sm text-slate-500;
+  @apply text-sm text-neutral-500;
 }
 .stat-red strong {
   @apply text-brand-600;
@@ -229,7 +229,7 @@
 }
 
 .mini li {
-  @apply flex min-h-11 cursor-pointer items-center gap-3 border-b border-slate-100 py-2 text-sm last:border-b-0 hover:text-brand-700;
+  @apply flex min-h-11 cursor-pointer items-center gap-3 border-b border-neutral-100 py-2 text-sm last:border-b-0 hover:text-brand-700;
 }
 .mini li > span:first-child {
   @apply min-w-0 flex-1;
@@ -254,32 +254,32 @@
   @apply grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-2;
 }
 .col {
-  @apply grid min-h-52 content-start gap-2 rounded-2xl bg-slate-100 p-3;
+  @apply grid min-h-52 content-start gap-2 rounded-lg bg-neutral-100 p-3;
 }
 .col h2 {
   @apply px-1 text-xs font-bold tracking-[0.1em] uppercase;
 }
 .col h2 span {
-  @apply text-slate-500;
+  @apply text-neutral-500;
 }
 
 .kcard {
-  @apply overflow-hidden rounded-xl border border-slate-200 bg-white;
+  @apply overflow-hidden rounded-xl border border-neutral-200 bg-white;
 }
 .kcard-main {
-  @apply grid w-full cursor-pointer justify-items-start gap-1 p-3 text-left text-xs hover:bg-slate-50;
+  @apply grid w-full cursor-pointer justify-items-start gap-1 p-3 text-left text-xs hover:bg-neutral-50;
 }
 .kcard-main strong {
   @apply text-sm;
 }
 .kcard-move {
-  @apply flex border-t border-slate-200;
+  @apply flex border-t border-neutral-200;
 }
 .kcard-move button {
-  @apply min-h-9 flex-1 cursor-pointer font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-default disabled:opacity-25;
+  @apply min-h-9 flex-1 cursor-pointer font-bold text-neutral-700 hover:bg-neutral-50 disabled:cursor-default disabled:opacity-25;
 }
 .kcard-move button + button {
-  @apply border-l border-slate-200;
+  @apply border-l border-neutral-200;
 }
 
 /* ---------- Magazine ---------- */
@@ -287,13 +287,13 @@
   @apply mt-3 grid grid-cols-2 gap-2 md:grid-cols-5;
 }
 .stepper button {
-  @apply grid w-full cursor-pointer gap-0.5 rounded-xl border-t-4 border-slate-300 bg-slate-100 p-3 text-left;
+  @apply grid w-full cursor-pointer gap-0.5 rounded-xl border-t-4 border-neutral-300 bg-neutral-100 p-3 text-left;
 }
 .stepper strong {
   @apply text-sm;
 }
 .stepper span {
-  @apply text-xs text-slate-500;
+  @apply text-xs text-neutral-500;
 }
 .stepper .done button {
   @apply border-emerald-500;
@@ -311,23 +311,23 @@
   @apply w-full border-collapse text-sm;
 }
 .table th {
-  @apply border-b border-slate-200 px-3 py-2.5 text-left text-xs font-bold tracking-[0.06em] text-slate-500 uppercase max-md:hidden;
+  @apply border-b border-neutral-200 px-3 py-2.5 text-left text-xs font-bold tracking-[0.06em] text-neutral-500 uppercase max-md:hidden;
 }
 .table td {
-  @apply border-b border-slate-100 px-3 py-3 align-middle;
+  @apply border-b border-neutral-100 px-3 py-3 align-middle;
 }
 .table td:nth-child(3) {
   @apply max-md:hidden;
 }
 .table tbody tr {
-  @apply cursor-pointer transition-colors duration-150 hover:bg-slate-50;
+  @apply cursor-pointer transition-colors duration-150 hover:bg-neutral-50;
 }
 .table tbody tr.static {
   @apply cursor-default;
 }
 
 .dir-admin li {
-  @apply grid grid-cols-[1fr_auto] items-center gap-3 border-b border-slate-100 py-3 text-sm last:border-b-0 md:grid-cols-[240px_1fr_auto];
+  @apply grid grid-cols-[1fr_auto] items-center gap-3 border-b border-neutral-100 py-3 text-sm last:border-b-0 md:grid-cols-[240px_1fr_auto];
 }
 .dir-admin li .muted {
   @apply max-md:row-start-2;
@@ -335,7 +335,7 @@
 
 /* ---------- Calendar ---------- */
 .cal li {
-  @apply flex items-center gap-4 border-b border-slate-100 py-3 last:border-b-0;
+  @apply flex items-center gap-4 border-b border-neutral-100 py-3 last:border-b-0;
 }
 .cal p {
   @apply text-sm;
@@ -350,10 +350,10 @@
 
 /* ---------- Modal and forms ---------- */
 .modal-back {
-  @apply fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm;
+  @apply fixed inset-0 z-50 grid place-items-center bg-neutral-950/50 p-4 backdrop-blur-sm;
 }
 .modal {
-  @apply grid max-h-[calc(100vh-2rem)] w-full max-w-2xl gap-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-7;
+  @apply grid max-h-[calc(100vh-2rem)] w-full max-w-2xl gap-4 overflow-y-auto rounded-xl bg-white p-6 shadow-2xl md:p-7;
 }
 .modal-head {
   @apply flex items-center justify-between gap-3;
@@ -366,10 +366,10 @@
   @apply grid gap-4 sm:grid-cols-2;
 }
 .rform label {
-  @apply grid content-start gap-1.5 text-sm font-semibold text-slate-800;
+  @apply grid content-start gap-1.5 text-sm font-semibold text-neutral-800;
 }
 .rform label small {
-  @apply inline font-normal text-slate-500;
+  @apply inline font-normal text-neutral-500;
 }
 .rform .wide {
   @apply sm:col-span-2;
@@ -377,10 +377,10 @@
 .rform input:not([type='checkbox']),
 .rform select,
 .rform textarea {
-  @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] font-normal transition-colors duration-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  @apply w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-[15px] font-normal transition-colors duration-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
 }
 .rform :disabled {
-  @apply bg-slate-100! text-slate-500;
+  @apply bg-neutral-100! text-neutral-500;
 }
 .rform .check {
   @apply flex font-semibold;
@@ -391,10 +391,10 @@
 
 /* ---------- Sign in ---------- */
 .signin {
-  @apply relative grid min-h-screen place-items-center overflow-hidden bg-night p-4;
+  @apply relative grid min-h-screen place-items-center overflow-hidden bg-paper p-4;
 }
 .signin-card {
-  @apply relative grid w-full max-w-md gap-5 rounded-3xl bg-white p-8 shadow-2xl;
+  @apply relative grid w-full max-w-md gap-5 overflow-hidden rounded-xl border border-steel bg-white p-8 pt-10 shadow-xl shadow-black/5;
 }
 .signin-brand {
   @apply rounded-xl;
@@ -406,13 +406,13 @@
   @apply grid gap-4;
 }
 .signin label {
-  @apply grid gap-1.5 text-sm font-semibold text-slate-800;
+  @apply grid gap-1.5 text-sm font-semibold text-neutral-800;
 }
 .signin input {
-  @apply rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  @apply rounded-xl border border-neutral-300 px-4 py-3 text-base focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
 }
 .signin-note {
-  @apply leading-relaxed text-slate-700;
+  @apply leading-relaxed text-neutral-700;
 }
 
 /* ---------- Member photos ---------- */

@@ -1,34 +1,39 @@
 # CMU-Africa Student Guild — Design System (Master)
 
-Source of truth for the public site (`/`) and the Guild portal (`/admin`). Generated with the
+Source of truth for the public site (`/`) and the Guild portal (`/admin`). Started with the
 `ui-ux-pro-max` skill (pattern: Community landing · style: Accessible & Ethical), then given the
 Guild's own brand, following the same structure as the AUCA site.
 
 ## Direction
-Clean, editorial, trustworthy. The people are the content: real photos of the cabinet, few words.
+CMU-Africa look, kept clean: white and paper backgrounds, Carnegie red, CMU's typefaces, and the
+Carnegie tartan used only as thin ribbons and one accent block. The people are the content.
 
 ## Colour (Tailwind tokens in `src/index.css` `@theme`)
 | Token | Value | Use |
 |---|---|---|
-| `brand-600` | `#c41230` | CMU red: primary buttons, eyebrows, active states |
+| `brand-600` | `#c41230` | Carnegie red: buttons, eyebrows, headline accent, stats, Ask the Guild band |
 | `brand-700` / `800` | `#a30f28` / `#800c20` | Hover, error text |
-| `brand-50` / `100` | `#fdf2f4` / `#fbe3e7` | Tinted icon tiles, date chips, focus rings |
-| `brand-300` | `#ff8fa0` | Accent text on dark surfaces only |
-| `night` | `#0d1117` | Dark surfaces: hero, Ask the Guild, footer, portal sidebar |
-| `slate-900` | Tailwind | Body and headings on light |
-| `slate-600` | Tailwind | Secondary text (never lighter than slate-500 on white) |
-| `slate-50` / `200` | Tailwind | Alternate section background / borders |
+| `brand-50` / `100` | `#fdf2f4` / `#fbe3e7` | Icon tiles, date chips, focus rings |
+| `paper` | `#f7f6f3` | Hero and alternate section background |
+| `steel` | `#e0e0e0` | Borders and dividers (CMU Steel Gray) |
+| `iron` | `#6d6e71` | Captions and small labels (CMU Iron Gray) |
+| `night` | `#231f20` | Footer and portal sidebar (charcoal) |
+| `neutral-*` | Tailwind | Text and UI greys (warm, not blue) |
+
+## Tartan
+`.tartan` (`public/tartan.svg`, Carnegie sett). Use as a ribbon (`h-1.5`/`h-2`) on the header,
+under the hero, above the footer, on the portal sidebar and sign-in card; and once as the offset
+block behind the hero photo. Never behind text.
 
 ## Typography
-- Display: **Fraunces**, `font-display`, weight 600. Headings `h1`–`h3`, numbers. The emphasised
-  phrase of a hero headline is italic, weight 400, in `brand-300`.
-- Body/UI: **Plus Jakarta Sans**, `font-sans`, 400–800. Eyebrows: `.eyebrow` (12px, 700, 0.18em caps).
+- Display: **Source Serif 4**, `font-display`, weight 600 (CMU's serif).
+- Body/UI: **Open Sans**, `font-sans`, 400–800 (CMU's sans). Eyebrows: `.eyebrow`.
 
 ## Layout
 - Container: `.container-site` (max-w-7xl, px-5 / md:px-8 / lg:px-10).
-- Section rhythm: `py-24 md:py-32`; alternate white → `slate-50` → white → `night`.
-- Radii: cards `rounded-2xl`/`3xl`, photos `rounded-[2rem]`, buttons and pills `rounded-full`.
-- Nav: floating bar (`top-3 md:top-4`), transparent on the hero, frosted white once scrolled.
+- Order: paper hero → white → paper → white → paper → red Ask band → charcoal footer.
+- Radii stay modest: buttons `rounded-md`, cards `rounded-lg`/`xl`.
+- Header: full-width white bar, tartan ribbon on top, active link underlined in red.
 
 ## Components
 - Buttons: `.btn` + `.btn-red` | `.btn-dark` | `.btn-outline` | `.btn-outline-light`, `.btn-sm`.

@@ -2,8 +2,9 @@
 
 /* Design tokens: see design-system/MASTER.md */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  /* CMU brand typefaces */
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Source Serif 4', ui-serif, Georgia, serif;
 
   /* CMU red */
   --color-brand-50: #fdf2f4;
@@ -15,9 +16,12 @@
   --color-brand-700: #a30f28;
   --color-brand-800: #800c20;
 
-  /* Dark surfaces */
-  --color-night: #0d1117;
-  --color-night-2: #161b24;
+  /* CMU neutrals: Iron Gray, Steel Gray, a warm paper white, and charcoal for dark surfaces */
+  --color-iron: #6d6e71;
+  --color-steel: #e0e0e0;
+  --color-paper: #f7f6f3;
+  --color-night: #231f20;
+  --color-night-2: #2f2a2b;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -28,7 +32,7 @@
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-white font-sans text-slate-900 antialiased;
+    @apply bg-white font-sans text-neutral-900 antialiased;
   }
   h1,
   h2,
@@ -46,6 +50,11 @@
 }
 
 @layer components {
+  /* The Carnegie tartan: used as thin ribbons and small accent blocks, never behind text */
+  .tartan {
+    background: url('/tartan.svg') repeat 0 0 / 48px 48px;
+  }
+
   .container-site {
     @apply mx-auto w-full max-w-7xl px-5 md:px-8 lg:px-10;
   }
@@ -55,7 +64,7 @@
 
   /* Buttons */
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-sm {
     @apply min-h-10 px-5;
@@ -64,10 +73,13 @@
     @apply bg-brand-600 text-white hover:bg-brand-700;
   }
   .btn-dark {
-    @apply bg-slate-900 text-white hover:bg-slate-700;
+    @apply bg-night text-white hover:bg-neutral-700;
+  }
+  .btn-white {
+    @apply bg-white text-brand-700 hover:bg-brand-50;
   }
   .btn-outline {
-    @apply border border-slate-300 bg-white text-slate-900 hover:border-slate-900;
+    @apply border border-neutral-300 bg-white text-neutral-900 hover:border-neutral-900;
   }
   .btn-outline-light {
     @apply border border-white/30 text-white hover:border-white hover:bg-white/10;
@@ -75,10 +87,10 @@
 
   /* Form fields */
   .field-label {
-    @apply mb-1.5 block text-sm font-semibold text-slate-800;
+    @apply mb-1.5 block text-sm font-semibold text-neutral-800;
   }
   .field {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 transition-colors duration-200 placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+    @apply block w-full rounded-md border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 transition-colors duration-200 placeholder:text-neutral-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
   }
 }
 

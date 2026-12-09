@@ -886,6 +886,18 @@ function Builder({ survey, responses, onSaved, ctx }) {
   const setSection = (i, patch) => setSections((ss) => ss.map((s, k) => (k === i ? { ...s, ...patch } : s)))
   const fromTemplate = templateSections(GUILD.term)
   const have = new Set(sections.map((s) => s.title.trim().toLowerCase()))
+  // a survey made from the template, missing sections added to the template since
+  const fromTpl = fromTemplate.filter((x) => have.has(x.title.trim().toLowerCase())).length >= 3
+  const missingTpl = fromTpl ? fromTemplate.filter((x) => !have.has(x.title.trim().toLowerCase())) : []
+  const addSection = (sec) => {
+    setSections((ss) => {
+      const last = ss.at(-1)
+      // keep "Priorities" last if the survey has it
+      const at = last && /priorit/i.test(last.title) ? ss.length - 1 : ss.length
+      return [...ss.slice(0, at), sec, ...ss.slice(at)]
+    })
+    toggle(sec.id, true)
+  }
 
   const save = async () => {
     setBusy(true)
@@ -913,6 +925,31 @@ function Builder({ survey, responses, onSaved, ctx }) {
           {responses.length} students have already answered. Adding questions is fine, but renaming a rated item or removing a question
           separates or hides the answers already given.
         </p>
+      )}
+
+      {missingTpl.length > 0 && (
+        <section className="card grid gap-3 border-brand-200! bg-brand-50/50">
+          <h2 className="mb-0! flex items-center gap-2">
+            <Icon name="star" size={18} className="text-brand-600" /> New in the template
+          </h2>
+          <p className="muted text-sm">This survey was created before these sections were added to the template.</p>
+          <ul className="grid gap-2">
+            {missingTpl.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 bg-white p-3">
+                <span className="grow">
+                  <strong>{x.title}</strong>
+                  <span className="muted block text-sm">
+                    {x.questions.length} questions · {x.description}
+                  </span>
+                </span>
+                <button type="button" className="a-btn primary small" onClick={() => addSection(x)}>
+                  Add to this survey
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="muted text-xs">Then click Save changes.</p>
+        </section>
       )}
 
       <section className="card grid gap-4">
@@ -1054,12 +1091,7 @@ function Builder({ survey, responses, onSaved, ctx }) {
           value=""
           onChange={(e) => {
             const sec = fromTemplate.find((x) => x.id === e.target.value)
-            if (!sec) return
-            const last = sections.at(-1)
-            // keep "Priorities" last if the survey has it
-            const at = last && /priorit/i.test(last.title) ? sections.length - 1 : sections.length
-            setSections([...sections.slice(0, at), sec, ...sections.slice(at)])
-            toggle(sec.id, true)
+            if (sec) addSection(sec)
           }}
           aria-label="Add a section from the template"
         >

@@ -391,7 +391,7 @@ function Cabinet() {
   const cabinet =
     saved === null
       ? null
-      : saved.length
+      : saved.length && 'program' in saved[0] // older database (before migration 002): use the roster
         ? saved.map((m) => ({
             name: m.full_name,
             title: m.title,

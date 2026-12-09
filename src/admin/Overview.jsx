@@ -77,10 +77,10 @@ export default function Overview({ ctx }) {
 
         <section className="card">
           <h2>Next 7 days</h2>
-          {thisWeek.length === 0 && <p className="muted">No events in the calendar.</p>}
+          {thisWeek.length === 0 && <p className="muted">No events this week.</p>}
           <ul className="mini">
             {thisWeek.map((e) => (
-              <li key={e.id} onClick={() => go('calendar')}>
+              <li key={e.id} onClick={() => go('events')}>
                 <span>
                   <strong>{fmtDate(e.starts_at)}</strong> {fmtTime(e.starts_at)} · {e.title}
                 </span>

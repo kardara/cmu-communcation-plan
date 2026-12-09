@@ -84,3 +84,49 @@ export async function signIn(email) {
 export async function signOut() {
   await sb.auth.signOut()
 }
+
+// ---------- Events hub ----------
+// Rows of a table where column = value (the portal's per-event views)
+export async function listWhere(table, column, value) {
+  return check(await sb.from(table).select('*').eq(column, value))
+}
+
+// The check-in code for an event (only the team can read it)
+export async function getCheckinCode(eventId) {
+  const rows = check(await sb.from('event_checkin').select('code').eq('event_id', eventId))
+  return rows[0]?.code || ''
+}
+
+export async function newCheckinCode(eventId) {
+  const code = crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+  check(await sb.from('event_checkin').update({ code }).eq('event_id', eventId))
+  return code
+}
+
+// Public event pages
+export async function getEventBySlug(slug) {
+  return check(await sb.rpc('public_event', { p_slug: slug }))
+}
+
+export async function registerForEvent(slug, { email, name, program, answers }) {
+  return check(
+    await sb.rpc('register_for_event', { p_slug: slug, p_email: email, p_name: name, p_program: program, p_answers: answers })
+  )
+}
+
+export async function checkInToEvent(slug, code, { email, name }) {
+  return check(await sb.rpc('check_in', { p_slug: slug, p_code: code, p_email: email, p_name: name }))
+}
+
+export async function sendFeedback(slug, { email, rating, would_return, liked, improve }) {
+  return check(
+    await sb.rpc('submit_feedback', {
+      p_slug: slug,
+      p_email: email,
+      p_rating: rating,
+      p_return: would_return,
+      p_liked: liked,
+      p_improve: improve,
+    })
+  )
+}

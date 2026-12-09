@@ -227,3 +227,7 @@ grant select, insert, update, delete on all tables in schema public to authentic
 -- Replace with your own details, then run this line once. Add everyone else from the Team page.
 -- insert into members (email, full_name, title, ministry_id, role)
 --   values ('you@andrew.cmu.edu', 'Your Name', 'Communications Minister', 'comms', 'admin');
+
+-- ---------- Next ----------
+-- Then run the files in supabase/migrations/ in order (001_events_hub.sql: registration, check-in, feedback).
+-- Re-run them after re-running this file, since this file resets all policies.

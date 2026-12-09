@@ -54,7 +54,7 @@
   @apply font-display text-3xl font-semibold tracking-tight;
 }
 
-.menu-btn {
+.main-head .menu-btn {
   @apply md:hidden;
 }
 

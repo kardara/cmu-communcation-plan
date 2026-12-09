@@ -12,6 +12,7 @@ import {
 import { getAnswers, getCabinet, getCurrentIssue, getMinistries, getPublicEvents, sendSuggestion } from './lib/db.js'
 import { fmtDate, fmtTime } from './lib/dates.js'
 import Icon from './Icon.jsx'
+import { Brand, Ribbon } from './Brand.jsx'
 
 const NAV = [
   ['about', 'The Guild'],
@@ -110,27 +111,6 @@ function SectionHead({ eyebrow, title, children, light = false, className = '' }
       )}
     </Reveal>
   )
-}
-
-function Brand({ light = false }) {
-  return (
-    <span className="flex items-center gap-3">
-      <span aria-hidden="true" className="h-10 w-1.5 rounded-full bg-brand-600" />
-      <span className="leading-tight">
-        <strong className={`block font-display text-xl font-semibold ${light ? 'text-white' : 'text-neutral-900'}`}>
-          Student Guild
-        </strong>
-        <small className={`block text-[11px] font-semibold tracking-[0.12em] uppercase ${light ? 'text-neutral-400' : 'text-iron'}`}>
-          Carnegie Mellon University Africa
-        </small>
-      </span>
-    </span>
-  )
-}
-
-// A thin strip of the Carnegie tartan
-function Ribbon({ className = 'h-1.5' }) {
-  return <div aria-hidden="true" className={`tartan ${className}`} />
 }
 
 // ---------- Navigation: a white CMU-style header with a tartan ribbon on top ----------
@@ -422,6 +402,11 @@ function Events() {
                     )}
                   </p>
                   {e.description && <p className="mt-3 leading-relaxed text-neutral-600">{e.description}</p>}
+                  {e.registration_open && e.slug && (
+                    <a href={`/e/${e.slug}`} className="btn btn-red btn-sm mt-4 mr-3">
+                      Register
+                    </a>
+                  )}
                   {e.link && (
                     <a
                       href={e.link}

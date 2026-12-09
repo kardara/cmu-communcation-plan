@@ -5,38 +5,28 @@ import WeeklyUpdate from './WeeklyUpdate.jsx'
 import Suggestions from './Suggestions.jsx'
 import Spotlights from './Spotlights.jsx'
 import Magazine from './Magazine.jsx'
-import Calendar from './Calendar.jsx'
+import Events from './Events.jsx'
 import Team from './Team.jsx'
 import './admin.css'
 import { Avatar } from './ui.jsx'
 import Icon from '../Icon.jsx'
+import { Brand as GuildBrand, Ribbon } from '../Brand.jsx'
+
+const Brand = ({ light }) => <GuildBrand light={light} sub="Guild portal" />
 
 // Sidebar pages; comms: true means only admin and comms roles see it
 const PAGES = [
   ['overview', 'Overview', Overview, { icon: 'home' }],
   ['update', 'Monday update', WeeklyUpdate, { icon: 'send' }],
   ['suggestions', 'Suggestions', Suggestions, { icon: 'inbox' }],
-  ['calendar', 'Calendar', Calendar, { icon: 'calendar' }],
+  ['events', 'Events', Events, { icon: 'calendar' }],
   ['spotlights', 'Spotlights', Spotlights, { comms: true, icon: 'star' }],
   ['magazine', 'Magazine', Magazine, { comms: true, icon: 'book' }],
   ['team', 'Team', Team, { icon: 'users' }],
 ]
 
-function Brand({ light }) {
-  return (
-    <span className="flex items-center gap-3">
-      <span aria-hidden="true" className="h-10 w-1.5 rounded-full bg-brand-600" />
-      <span className="leading-tight">
-        <strong className={`block font-display text-xl font-semibold ${light ? 'text-white' : 'text-neutral-900'}`}>Student Guild</strong>
-        <small className={`block text-[11px] font-semibold tracking-[0.12em] uppercase ${light ? 'text-neutral-400' : 'text-iron'}`}>
-          Guild portal
-        </small>
-      </span>
-    </span>
-  )
-}
 
-const Ribbon = ({ className = 'h-1.5' }) => <div aria-hidden="true" className={`tartan ${className}`} />
+const ROLE_LABEL = { admin: 'Admin', comms: 'Comms team', minister: 'Minister' }
 
 function SignIn({ notMember, onDone }) {
   const [email, setEmail] = useState('')
@@ -102,7 +92,7 @@ function SignIn({ notMember, onDone }) {
 export default function Admin() {
   const [me, setMe] = useState(undefined) // undefined: loading
   const [ministries, setMinistries] = useState([])
-  const [page, setPage] = useState(() => location.hash.slice(1) || 'overview')
+  const [page, setPage] = useState(() => { const h = location.hash.slice(1); return h === 'calendar' ? 'events' : h || 'overview' })
   const [menu, setMenu] = useState(false)
 
   const refresh = () => currentMember().then(setMe).catch(() => setMe(null))
